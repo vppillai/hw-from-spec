@@ -528,7 +528,9 @@ Defaults the questionnaire proposes:
 - **Key a measured offset on the fab part code, with its date** **[measured]**. The fab's placement zero belongs to the fab's
   library footprint of that code, not to the CAD footprint name. Two codes of one family can have pin 1 at other corners. A
   rule by footprint name carried the offset of one code to other codes. Each of those rows stood a quarter turn off in the
-  preview *(worked example)*. An engineer row of an old order can be stale (`agent-ops.md` §4). A code with no library read is BLOCKED in the rotation proof, never assumed. A consigned part and a part with
+  preview *(worked example)*. An engineer row of an old order can be stale (`agent-ops.md` §4). The rotation proof reads
+  the fab's library footprint of each code. A code with no such read is BLOCKED in the proof, never assumed. Its seed row
+  still sets the offset. A consigned part and a part with
   no footprint in the fab's library read BLOCKED too. Put each such polarised part on the placement confirmation list of
   the order. When a preview looks at some rows only, list every row under the same rule from the rotation log.
 - **Check the rotation sign of the bottom side with a part at 90 or 270 degrees** **[method]**. Parts at 0 and 180 cannot tell

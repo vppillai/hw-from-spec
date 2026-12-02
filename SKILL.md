@@ -213,7 +213,7 @@ A feature cut is a spec change under rule 2 (§3).
    round limit sends the work back to this gate.
 
 ### 1.4 Converging to a freeze
-A design with open studies never reaches the fab. When the owner asks to converge, write one decision row with three lists.
+A design whose studies stay open is never ordered. When the owner asks to converge, write one decision row with three lists.
 1. **The cuts**: each study that stops and each check that is relaxed, with the option taken.
 2. **The accepted risks**: one row per risk in a risk file under `80-reviews/`. Each row has its number, its label (simulated,
    calculated or measured) and the bench check that closes it.
@@ -239,7 +239,7 @@ freeze, a design change needs a decision row and the change-set round of §5.
   table (commit, step, file md5, content signature). Assert the content signature and keep the md5 informational (`references/pitfalls.md` layout).
 - Order of the chain after a change to the record of record (copper in ee / both, the STL set in mech): drawing / FEA → collector → commit → `clone_gate.sh --regen` → commit. Reports are regenerated LAST,
   in the same commit as their inputs (`references/release-and-cut.md` §3).
-- **A gate must be able to fail.** Give each gate a self-test with known-bad inputs: one over the limit and one under. Make a new gate row fail on a
+- **A gate must be able to fail.** Give each gate a self-test with two inputs: one just over the limit, which must fail, and one just under, which must pass. Make a new gate row fail on a
   known-bad input first. Use the old board when it has the fault. A gate reads the inputs that the file of record names, never what is on disk. It lists
   every item over a limit, not the worst one. A filter that skips an item prints a count. Log each change of a gate with its reason
   (`references/pitfalls.md` process).
@@ -341,10 +341,10 @@ freeze, a design change needs a decision row and the change-set round of §5.
 | Gate round (`workflows/blind-deep-review.js`) | Before every gate and every order | Personas from `templates/REVIEWER_PERSONAS.md`, picked by scope. They replace the roles. At most `reviews.max_roster` (default 8). | Each seat runs on two families: the in-session agent and one second-family model. | One, with record access, on every finding | One merged report |
 | Milestone round | A spec pass, a closed SI loop, a study, a tag | As the gate round, scoped to what changed | Two, as above | One, as above | One disposition per discipline |
 | Fix-check round | After the fixes of a gate or milestone round | Fresh reviewers. Only the changed files. `workflows/delta-audit.js` runs it. | Two, as above | One, as above | 0 new BLOCKER or MAJOR in the changed files, or 2 rounds. Then ask the owner. |
-| Change-set round | A change that fixes routing and touches an artefact that passed G1 or a board of record: a template, footprint, pin map, pour, keep-out or rule, or a locked part. Also any design change after a freeze (§1.4). | At least P1, P2, P3, P4, P23 and P24 of the persona file. Each gets the before and after, the checks run and a checklist only. | Two, as above | One, as above, against the board and the records | No open BLOCKER or MAJOR after the fix pass and one fix-check. A split verdict goes to the owner. |
+| Change-set round | A change that fixes routing and touches an artefact that passed G1 or a board of record: a template, footprint, pin map, pour, keep-out or rule, or a part in a placement of record. Also any design change after a freeze (§1.4). | At least P1, P2, P3, P4, P23 and P24 of the persona file. Each gets the before and after, the checks run and a checklist only. | Two, as above | One, as above, against the board and the records | No open BLOCKER or MAJOR after the fix pass and one fix-check. A split verdict goes to the owner. |
 
 - A study may run before its change-set round. Nothing reaches a board of record, a gate or an order without that round. Put the
-  changes of one routing pass into one round. Its reviewer runs count toward the cap below.
+  changes of one routing pass into one round. Its reviewer runs count toward the cap below, on the next gate or order.
 - Required extras: the bring-up readiness role at G2 [ee, both]. The drawing round at M1 and the case order [mech, both].
 - Optional extras: the loops without personas, a third model family, a coverage map. Run them only when the budget allows.
 - The cap: `reviews.max_runs_per_gate` in `project.yaml` (default 32: one full round and two fix-checks) counts every reviewer run of a gate. Fix-check runs count too.

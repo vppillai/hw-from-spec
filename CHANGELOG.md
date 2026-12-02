@@ -62,18 +62,20 @@ two new procedure steps.
   also holds the proof of a revision that changes values only.
 - `references/pcb-layout-dfm.md` §1.1: a placement record with a lock, one target pin per small part, two-port templates.
 - `references/pcb-layout-dfm.md` §1.5: a return row per power pin class and a rail row from the input connector. Review row 8.
-- `references/pcb-layout-dfm.md` §10: offsets keyed on the fab part code with a date, the 90 and 270 calibration, and the
-  placement file in the Gerber frame. §11: the drawing read for parts that a hand, a plug or a flex meets.
+- `references/pcb-layout-dfm.md` §10: offsets keyed on the fab part code with a date, and the rotation sign check.
+  The placement file is in the Gerber frame.
+- `references/pcb-layout-dfm.md` §11: the drawing read for parts that a hand, a plug or a flex meets.
 - `references/pcb-layout-dfm.md` §14: capped CLI lists and the via against slot check.
 - `references/fab-dfm.md` §2 item 8: a control run with every candidate. §5: three quote form lines.
-- `references/part-verification.md`: stock against the run need, the DC bias read before a package shrink, consigned parts
+- `references/part-verification.md`: stock against the run need, the DC bias read before a package shrink, the BOM rating, maker curves, consigned parts
   and the part change sweep.
 - `references/schematic-phase.md` §2: the safety-net pin check and the BOM row of a part that becomes fitted. §7: the sweep
   when a block leaves, thermal states, loss terms and the fuse limit.
 - `references/agent-ops.md` §4: four review lines. §5.1: three remote lines. §5.3: seven shell and worktree lines. §8 item 11:
   the disk check.
-- `references/high-speed-si.md` §7.1: one direction per mesh study, twin runs, the end by time and the record taper. §11: the
-  bias outside U, the yield error, the fit check, shared model code, named gate runs and accept bands. §15 items 71 to 75. §16: run folders.
+- `references/high-speed-si.md` §7.1: one direction per mesh study, the ordered mesh series, the end by time and the
+  record taper.
+- `references/high-speed-si.md` §11: the bias outside U, the yield error, the fit check, shared model code, named gate runs and accept bands. §15 items 71 to 75. §16: run folders.
 - `references/pitfalls.md`: 67 dated lines in the process, agents, tooling, CAD, layout, SI, silk, fab, sourcing, case and documentation sections.
 
 ### Changed
