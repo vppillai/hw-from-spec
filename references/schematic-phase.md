@@ -63,6 +63,10 @@ feeds the `netlist_net` checks of `scripts/traceability.py`.
   output and an exposed pad as unspecified *(worked example)*.
 - Two output pads of one part on one net read as a power-out conflict. Type the second pad passive in the pin-type yaml. Never put a power
   flag on a net that a power-output pin drives.
+- ERC with zero errors proves little on a label-based schematic. Add a netlist check with the exact pin set of each safety net.
+  It finds a rename miss that ERC does not.
+- A revision that changes values only is proved by a netlist diff (`pcb-layout-dfm.md` §1.7).
+- A DNP part that becomes fitted needs a BOM row. The sheet row alone gives no quantity and no stock verdict.
 
 ## 3. Map checks
 
@@ -244,3 +248,16 @@ Run these before the spec fixes a target or a board split. A study of §6 cites 
   kind. A peripheral reset line that a GPIO drives can then stay where it was. Give the line a pull resistor that holds it while
   the pads float. Where the peripheral must reset with the MCU, drive its reset from a supervisor or the MCU reset pin. Else
   pulse the line from the first boot code, and accept that a warm restart then resets the peripheral too.
+- **When a block leaves the design, sweep what it served.** Its satellites on other sheets stay: gate drivers, pulls, a
+  supervisor. Tie each gate to a fixed level in the same pass, and list the parts with no job. Trace each cut net to a source
+  and a load. A removed bus switch also isolated things: list what it isolated, not only what it routed. A removed power mux
+  changes firmware rules far from it. When a monitor leaves, list each rule that read it. Name the new source of each rule, or drop
+  the rule. A voltage reading cannot serve a rule that needs a current.
+- **Run a thermal model for each operating state that the spec defines**, not for one stacked premise. State which board a
+  thermal resistance figure is for. A part with no thermal pad does not reach the datasheet figure on a land with no vias.
+  Carry the still-air coefficient as a band. Put the switching-frequency tolerance in the thermal corners.
+- **Put every loss term in the loss map.** Include the output-charge and recovery loss of each switch. Include the gate-drive
+  loss in the controller when its regulator feeds the gates from the input. Size the edge loss from the switching charge at
+  the current of the edge, with the gate resistor of record.
+- **Judge a track behind a resettable fuse at the trip current.** The fuse does not protect a thin track between its hold
+  current and its trip current. Take the trip current at the lowest ambient from the derating curve.

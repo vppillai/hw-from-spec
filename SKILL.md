@@ -1,6 +1,6 @@
 ---
 name: hw-from-spec
-version: 0.13.1
+version: 0.14.0
 description: Run a hardware project (a PCB, a printed or CNC enclosure, or both — scope chosen at kickoff; contract fab such as JLCPCB) from a written specification to a production cut with an owner-gated, generated-only, blind-reviewed workflow — a kickoff questionnaire that asks every owner decision up front with recommended answers, a zero-warning manufacturability bar, and a retro that folds each project's learnings back into the skill. Use this whenever someone starts a board or enclosure project from a spec, asks to set up gates, a decision log, generators, part verification, a fab DFM mirror, a case pipeline, FEA, blind reviews, a release report or a production cut for one, or resumes such a project, or wants the skill improved from a finished project — even if they only say "new KiCad board", "order this at JLC", "review the layout", "cut the release" or "what did we learn".
 ---
 
@@ -209,7 +209,20 @@ A feature cut is a spec change under rule 2 (§3).
    pitch or less). The full table is in the reference §0.8. The schematic does not freeze, and the G1 cell is not asked, until it passes.
 5. **A failed row** that still fails on two placement variants takes the next fallback step. The one order is in the reference §0.1:
    placement, pin map, package, layers, outline. After the last step, ask the owner with the numbers.
-   At G2, a router that stalls after its plateau sends the work back to this gate, not to more router passes.
+   At G2, a router that stalls after its plateau gets the diagnosis of the reference §1.6 first. A placement fault or the
+   round limit sends the work back to this gate.
+
+### 1.4 Converging to a freeze
+A design whose studies stay open is never ordered. When the owner asks to converge, write one decision row with three lists.
+1. **The cuts**: each study that stops and each check that is relaxed, with the option taken.
+2. **The accepted risks**: one row per risk in a risk file under `80-reviews/`. Each row has its number, its label (simulated,
+   calculated or measured) and the bench check that closes it.
+3. **Not cut**: the bars that stay. They include the manufacturability bar of §1.2, live part data and the order by the
+   owner only.
+
+The gate cells stay owner-written. When a later run reads worse than a frozen number, say so in the first line of the record. Show
+the gate at both values. A frozen number changes only through a decision row (§3). After the
+freeze, a design change needs a decision row and the change-set round of §5.
 
 ## 2. Generated only
 
@@ -226,6 +239,13 @@ A feature cut is a spec change under rule 2 (§3).
   table (commit, step, file md5, content signature). Assert the content signature and keep the md5 informational (`references/pitfalls.md` layout).
 - Order of the chain after a change to the record of record (copper in ee / both, the STL set in mech): drawing / FEA → collector → commit → `clone_gate.sh --regen` → commit. Reports are regenerated LAST,
   in the same commit as their inputs (`references/release-and-cut.md` §3).
+- **A gate must be able to fail.** Give each gate a self-test with two inputs: one just over the limit, which must fail, and one just under, which must pass. Make a new gate row fail on a
+  known-bad input first. Use the old board when it has the fault. A gate reads the inputs that the file of record names, never what is on disk. It lists
+  every item over a limit, not the worst one. A filter that skips an item prints a count. Log each change of a gate with its reason
+  (`references/pitfalls.md` process).
+- **A variant board owns its inputs.** A board that reads the source files of another board breaks when that board changes. Freeze a
+  byte copy under the variant's own name, at the commit of its record. Trace the file opens of the generator to find every input.
+  A generator that no gate runs stays broken: add a guard that runs it and compares the output byte for byte.
 - **Every checker is read-only on the tree.** A `--check` builds in a temp dir and exports nowhere. `scripts/adopt_gates.sh` fails when
   `git status --porcelain` differs before and after the gates. The PR-check template ends with the same guard, because a checker that exports into
   the tree replaces a record. Probe a script's usage from its docstring, never by running it without arguments.
@@ -321,7 +341,10 @@ A feature cut is a spec change under rule 2 (§3).
 | Gate round (`workflows/blind-deep-review.js`) | Before every gate and every order | Personas from `templates/REVIEWER_PERSONAS.md`, picked by scope. They replace the roles. At most `reviews.max_roster` (default 8). | Each seat runs on two families: the in-session agent and one second-family model. | One, with record access, on every finding | One merged report |
 | Milestone round | A spec pass, a closed SI loop, a study, a tag | As the gate round, scoped to what changed | Two, as above | One, as above | One disposition per discipline |
 | Fix-check round | After the fixes of a gate or milestone round | Fresh reviewers. Only the changed files. `workflows/delta-audit.js` runs it. | Two, as above | One, as above | 0 new BLOCKER or MAJOR in the changed files, or 2 rounds. Then ask the owner. |
+| Change-set round | A change that fixes routing and touches an artefact that passed G1 or a board of record: a template, footprint, pin map, pour, keep-out or rule, or a part in a placement of record. Also any design change after a freeze (§1.4). | At least P1, P2, P3, P4, P23 and P24 of the persona file. Each gets the before and after, the checks run and a checklist only. | Two, as above | One, as above, against the board and the records | No open BLOCKER or MAJOR after the fix pass and one fix-check. A split verdict goes to the owner. |
 
+- A study may run before its change-set round. Nothing reaches a board of record, a gate or an order without that round. Put the
+  changes of one routing pass into one round. Its reviewer runs count toward the cap below, on the next gate or order.
 - Required extras: the bring-up readiness role at G2 [ee, both]. The drawing round at M1 and the case order [mech, both].
 - Optional extras: the loops without personas, a third model family, a coverage map. Run them only when the budget allows.
 - The cap: `reviews.max_runs_per_gate` in `project.yaml` (default 32: one full round and two fix-checks) counts every reviewer run of a gate. Fix-check runs count too.
@@ -405,6 +428,9 @@ DRC rule that must fire exactly once, because the CLI may ignore class patterns.
 (§7, §1.2), silk check 0. Every generator `--selftest` and `--check` green, and the fresh-checkout gate passes on `git archive HEAD`.
 `scripts/adopt_gates.sh` runs the `gates.adopt` list then `scripts/clone_gate.sh`; the routed board + its router session file are the artefacts of
 record (routing is never re-run to reproduce them) (`references/pitfalls.md` layout, kicad/drc).
+When the scripted router stalls, find the cause by counts (the reference §1.6). Identify a board by
+its content and prove each change with an item diff (the reference §1.7). Read the mechanical drawing of each part that a hand, a
+plug or a flex meets before the placement (the reference §11).
 
 ## 7. Fab DFM mirror [ee, both]
 
@@ -657,7 +683,7 @@ row. The classifier is a keyword matcher: the report is the input to the change;
 | G0: SPEC / VERIFY skeletons, the spec review round | `templates/10-spec/SPEC.md`, `templates/20-design/VERIFY.md`, §5 |
 | G0→G1: design yaml shape, ERC gate (`erc_gate.py` + `20-design/erc_accept.yaml`), map checks, G1 pack, the studies before a next revision (§6) | `references/schematic-phase.md`, `templates/G1/` |
 | kickoff→G1: layout-forward design (floorplan, channel and escape counts, power-stage templates, placement budgets, pinouts, the routability gate) | `references/pcb-layout-dfm.md` §0, §1.3 here |
-| G1→G2: placement CSV, router session, G2 pack, PCB build rules (stack-up … panel), DRC census, route quality, parity, canary, power-path proof (§1.5) | `references/pcb-layout-dfm.md` |
+| G1→G2: placement CSV, router session, G2 pack, PCB build rules (stack-up … panel), DRC census, route quality, parity, canary, power-path proof (§1.5), the stalled router (§1.6), board identity and the item diff (§1.7) | `references/pcb-layout-dfm.md` |
 | multi-gigabit lanes: the day-1 SI convergence playbook (§0, run first), stack-up at the fab tolerance, launch and skew, the solver chain, meshing artefacts, mixed-mode plots, COM, corners, margins, coupons, the bench, the SI review checklist | `references/high-speed-si.md` |
 | part tags, verification table | `references/part-verification.md` |
 | fab rules, panel, quote form, DFM export | `references/fab-dfm.md` |

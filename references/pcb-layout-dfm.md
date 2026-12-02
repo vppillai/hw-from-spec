@@ -1,4 +1,4 @@
-# pcb-layout-dfm.md — kickoff → G1: layout-forward design (§0); G1 → G2: the PCB build rules, the layout chain, the power-path proof (§1.5) and the adopt gate
+# pcb-layout-dfm.md — kickoff → G1: layout-forward design (§0); G1 → G2: the PCB build rules, the layout chain, the power-path proof (§1.5), the stalled router (§1.6), board identity (§1.7) and the adopt gate
 
 Every quantitative rule below carries one of four tags, so a reader knows what moves it:
 
@@ -122,7 +122,8 @@ The schematic does not freeze until this gate passes. Do not ask for the G1 cell
 
 - Fix a failed row with the fallback order of §0.1. Never fix it with a feature cut.
 - When a row still fails after the last fallback, stop. Ask the owner with the numbers of each row.
-- At G2, a router that stalls after its plateau (§1.2) sends the work back to this table. A cause that was set before layout
+- At G2, a router that stalls after its plateau (§1.2) first gets the diagnosis of §1.6. A placement fault, or the round
+  limit of §1.6, sends the work back to this table. A cause that was set before layout
   needs a floorplan change, not more router passes.
 
 ### 0.9 G1 review checklist: layout-forward
@@ -177,6 +178,23 @@ became a fail *(worked example)*.
 its branch. Place the parts with long exit tracks in rows whose exit side is free on that layer. Turn a two-pad link so
 that its exit pad faces its branch. Then the track does not run round the part. Choose the row order for each board from
 its exit-track lengths.
+
+**Freeze a packed placement in a record, and lock it** **[method]**. A greedy packer is deterministic, but one moved part can
+move most of the others. The parts of two builds then stand at different sites. Read their unrouted counts as two samples, not as a trend. Run
+the same inputs twice first. Then write every site to a placement record, and let the build stop when a part would leave its
+site. A new part needs a new record first. Build once without the lock, freeze the sites, and read the diff. The record
+is the set of `placement.csv` rows that the packer proposed, each with `locked: true`.
+
+**Give each small part one pin as its target** **[method]**. A packer that aims at the mean of all neighbours puts a series
+resistor halfway between two far parts. Anchor the part to one pin of its smallest net. Take the distance limit from the
+layout section of the datasheet. Count the sites before you promise a fit: an area sum can pass where the site count fails.
+Read each courtyard from the built footprint, not from the pad box.
+
+**Solve a two-port template on both ports at once** **[method]**. A part with more than two pads cannot be mirrored, unless
+its pinout is mirror-symmetric. A half turn at the mirror site reverses the pin order along the row. One stage can hold a copied controller and a mirrored power
+path. Each port then has other neighbours. The links between the copied and the mirrored parts cross on one port. Place each
+support part in the frame, copy or mirror, of the copper that it connects to. Plan a second link layer for the port where
+the links cross. Check each pour and each fix on the mirrored port first.
 
 ### 1.2 Router session **[convention]**
 The routed board + the router's session file (Freerouting `.ses` with its `.dsn`, or the equivalent) are the artefacts of record; routing is
@@ -261,6 +279,13 @@ set point after a load release. A *grant* is the power level that the source all
 - **A set point per load grant must hold the release top of every lower grant.** A load with a high grant can still draw at a
   lower grant and release from there. A low-resistance path can give a higher release top than the nominal path. Run a
   low-resistance path row before you trust a zero top margin.
+- **Give every power pin class a return row.** Check the return path as well as the supply path. List the classes of the
+  board: for example connector ground, controller ground, low-side source and capacitor ground. Count the ground vias in reach of the pads, and rate each
+  by its drill. Measure the distance from each bypass and bulk capacitor to the ground vias. A DRC reads a pad behind a thin neck as
+  connected. Two supply-side checks passed for days while several ground pin classes had no via to a plane *(worked example)*.
+- **Give every rail a row from the input connector to the load.** A score that names only the output stages hides the input
+  path. Read the current of each branch, not the rail total. Judge a short neck between two pours by its loss and its
+  conduction rise, not by a track-width formula.
 
 G2 review rows for the power path:
 1. Does each path row come from a resistor-network solve of the routed copper, with the return net?
@@ -270,6 +295,70 @@ G2 review rows for the power path:
 5. Does each RSS hold the operating point fixed, and stack the one-sided terms linearly?
 6. Does each set point hold the release top of every lower grant, on a low-resistance path row too?
 7. Is each gate around a trim target at its ceiling one-sided?
+8. Does every power pin class have a return row? Does every rail have a row from the input connector to the load?
+
+### 1.6 When the scripted router stalls **[method]**
+A scripted router closes most of a dense board and then stalls. More passes do not help when the cause is in the board. Find
+the cause by counts. Draw the nets that must close, and let the router take the rest. This method comes before the
+return to the routability gate. The work returns to the gate of §0.8 when a count shows a placement fault, or at the round limit.
+Terms: the *start board* holds the placement and the fixed copper, before any router round. An *open item* is one unrouted
+connection. A *walled pad* has no legal way out on any layer. A *band* is a strip that many nets must cross. A *drawn
+exit* is a scripted track from a pad to a via.
+- **Read the settings first.** Run a few variants of the router settings. Compare the open counts with the spread of
+  repeated runs (§1.2). When the settings move the count by no more than that spread, stop tuning the router. The cause
+  is in the placement, the templates or the rules.
+- **Classify each open item by where its search fails, before you draw copper.** State the test. The place of the end
+  points is not the place of the wall.
+- **List the pads that stay open on every variant.** Those pads stand at fixed walls of the placement or of a template. The
+  rest is router order. A net that stays open on two boards needs a drawn exit, not a third round.
+- **Lay each small net alone on the start board.** A net that does not close alone has a placement fault. No round and no
+  layer fixes it.
+- **Run a placement gate on the start board before every round.** The gate checks each pad for a way out. It looks for
+  room for a via, a part across a pin exit and a pad in a pour window. Run it again on a board that carries routed copper. A
+  way out on the start board can close during a round. Give a drawn exit to a pad with little room for a via.
+- **Count the capacity of a band as one flow.** Count the paths from field to field on each layer, with a via site at both
+  ends. A count per strip passes a board that has no room. Give each track direction its own layers in the count. Read
+  demand and supply at the same cut. A passing count is needed, and it is not enough: it does not see a walled pad.
+- **Know what closes a layer.** A plane band or a bus across the board closes its layer to every net that crosses it. A column
+  of through vias is a wall on every layer. A keep-out for tracks does not stop vias. Template copper on a signal layer takes
+  lanes. Count the capacity again after each such change.
+- **Route the plane and power pads before the signal nets.** The router does not rip copper that is drawn before it.
+- **Measure a stack-up question on scratch boards.** Route the same rows on each layer count, one round each. When each
+  fix lowers the count on one stack-up only, the other stack-up is at its limit. Take the next step of §0.1.
+- **Carry the routed copper across a small part move.** Pin every other part. Build the new start board. Lay the old
+  copper on it. Let the DRC drop what does not fit. Then lock the board and free a named list of nets. Each open
+  item then has one cause.
+- **Close the last open items with a local rip.** Remove the unlocked copper near each open end, and route the open nets
+  first. Start the local rip only when few items stay open. From many open items, it rips half the board.
+- **Judge every clean-up by the DRC of the whole board.** A track that the DRC lists as dangling can be the only joint of
+  a net. Remove in batches. Put back what opens a net.
+- **Stop by rule.** Set the round limit before the first round. At the limit, return to the gate of §0.8 with the counts.
+  A change to an artefact of record that closes the board goes through the change-set round (SKILL.md §5).
+
+### 1.7 Board identity and the proof of a change **[method]**
+The md5 of a board file names that file. It does not compare two builds, because a CAD tool can write the same items in
+another order at each save. SKILL.md §2 asks for a content signature. This section says how to build one and how to use it.
+- **Build the content signature from item classes.** Dump the board to rows. Hash each item class alone: pads, tracks, vias,
+  zones, net classes, layers, rules, silk and parts. A proof holds only for the classes that its hashes cover. A hash of
+  the sorted lines of the file is a screen for "the same build" only. Two tracks that swap nets give the same sorted lines.
+- **Prove a change with an item diff.** Compare the tracks, vias and pads of the two dumps. Compare a track as a segment
+  with no direction, and compare ends within a stated tolerance. A line diff of two board files fails after one small copper
+  change: the fill points shift, and the diff reads thousands of lines.
+- **Compare zone fills by area and symmetric difference.** A fill can differ at one corner between two runs of equal
+  inputs. A change of an item that is not copper can also move the fill. Run the chain twice before you blame a change.
+- **Write the prediction before the diff.** List the item classes that the change must move. A class that moves outside the
+  list stops the freeze until its cause is known.
+- **Build both sides of a comparison from one generator commit, on one host.** A build from an older commit, or on another
+  host, differs for reasons that the change did not cause. Name one build host of record.
+- **Compare two Gerber sets as objects.** The export numbers the apertures by first use and writes the items in a changing
+  order. Put each aperture definition in place of its number, and compare the draws as a set. Keep the draw order across a
+  polarity change. The md5 of the zip changes at each build. A package step that changes only the placement files keeps the old zip.
+- **A schematic revision that changes values only keeps the copper.** Prove it with a netlist diff: the refs, nets and
+  footprints are equal. Then build the board again from the new netlist with the same rows. The item diff must show field
+  lines only. Where the placement file reads the DNP flag of the board, a stale flag drops a fitted part.
+- **Tie each package to its board.** Write the content signature of the board beside each upload zip. A zip in a build folder has no tie to a
+  commit.
+- **Give each run its own build folder and variant name.** Two runs that share a folder overwrite each other.
 
 ## 2. Stack-up and copper weight
 - **Stack-up = the fab's named template, copied into the CAD's physical stack-up** **[fab capability]**. The fab publishes templates per
@@ -419,15 +508,16 @@ Defaults the questionnaire proposes:
 ## 10. Polarity, rotation and the CPL **[convention + fab capability]**
 - CPL file: `Designator, Mid X, Mid Y, Rotation, Layer`, mm, 4 decimals. Position = pad-bounding-box centre relative to the drill/place origin,
   Y up. Rotation is **CCW positive viewed from the top**; bottom rows use `(180 − rotation) mod 360`. BOM: `Comment, Designator, Footprint, <fab part
-  field>`. DNP is excluded from both. **The generator hard-fails on an empty fab-code field on a fitted part. It never falls back to the MPN.**
+  field>`. DNP is excluded from both. **The generator hard-fails on an empty fab-code field on a fitted part. It never falls back to the MPN.** The one exception is a part marked consigned (`part-verification.md` gates).
 - **The fab has no per-package zero-rotation table**: "zero = tape/reel orientation, corrected per the silkscreen" (JLC). Two community
   rotation databases disagree by 180° on SOT-23 and QFN. So the project keeps a **project-owned rotation table** (`20-design/<fab>_rotation.yaml`,
-  footprint-name regex → offset, seeded from two databases, only agreeing rows `review: false`). The pack carries `rotation_log.csv`, which
+  footprint-name regex → offset, seeded from two databases, only agreeing rows `review: false`). A measured row keyed on the fab
+  part code overrides a seed row, and the placement preview of the order overrides both. The pack carries `rotation_log.csv`, which
   lists every applied offset. **The fab's 3-D placement preview is the only authoritative check** before paying. It is a G2 checklist item; a
   +90 for 1×N headers was confirmed only there.
 - **The table grows from the fab's own rows, with a selftest** **[measured]**. After every assembled order, diff the fab's engineering file
-  (`vendor-review.md` §5 round 4: `ec` vs `oc` per designator). Group the deltas by footprint. Write them into the rotation table as rules, with
-  the order id as the source. The CPL generator's selftest regenerates the file and asserts every polarized part against the engineer rows.
+  (`vendor-review.md` §5 round 4: `ec` vs `oc` per designator). Group the deltas by fab part code and footprint. Write them into the rotation table as rules, with
+  the order id and the date as the source. The CPL generator's selftest regenerates the file and asserts every polarized part against the engineer rows.
   The next order of these packages then ships right the first time. One order taught four facts. A vendor-made (EasyEDA) footprint does not
   sit at the fab's zero just because the fab drew it. LQFP-64 needed +270, as the community tables said for the stock footprint. The `-BL` /
   `-BR` suffix of a vendor footprint is a different pin-1 corner and needs its own offset (SOT-23-6: `-BL` 0, `-BR` +90). The fab's package
@@ -435,6 +525,19 @@ Defaults the questionnaire proposes:
   covers it, in the footprint frame, rotated with the part and mirrored on the bottom. Two-pin passives come back normalised by 180° either
   way; ignore them. The
   board file needs no change for any of this — the table is the design file that was missing, and the ordered package stays frozen as evidence.
+- **Key a measured offset on the fab part code, with its date** **[measured]**. The fab's placement zero belongs to the fab's
+  library footprint of that code, not to the CAD footprint name. Two codes of one family can have pin 1 at other corners. A
+  rule by footprint name carried the offset of one code to other codes. Each of those rows stood a quarter turn off in the
+  preview *(worked example)*. An engineer row of an old order can be stale (`agent-ops.md` §4). The rotation proof reads
+  the fab's library footprint of each code. A code with no such read is BLOCKED in the proof, never assumed. Its seed row
+  still sets the offset. A consigned part and a part with
+  no footprint in the fab's library read BLOCKED too. Put each such polarised part on the placement confirmation list of
+  the order. When a preview looks at some rows only, list every row under the same rule from the rotation log.
+- **Check the rotation sign of the bottom side with a part at 90 or 270 degrees** **[method]**. Parts at 0 and 180 cannot tell
+  clockwise from counter-clockwise. Match a two-pad polarised part by its pin names. The pad number does not prove the polarity.
+- **Write the placement file in the frame of the Gerber set** **[checker]**. A gate compares each placement file with the pad
+  flashes of its Gerber set, in every package build. One panel file used another origin and stood off by a fixed offset
+  *(worked example)*. Never accept the fab's auto-align on a panel. It can match the wrong board period.
 - Polarity mark on the silk of **every** polarised footprint. The fab places per silkscreen when it conflicts with the CPL. The marks: pin-1
   dot on every IC, cathode band / triangle on diodes, + on electrolytics, pin 1 on headers. The F.Fab layer carries the same marks for the
   assembly drawing.
@@ -467,6 +570,22 @@ Defaults the questionnaire proposes:
   tombstones the part. Courtyard overlap = DRC error, no exceptions.
 - **Copper under a cage or shell** **[convention]**: read the connector drawing before you advise on copper under its body. A drawing can mark a
   component keep-out that still allows traces. The drawing reversed advice to keep tracks clear of the cage walls *(worked example)*.
+- **Parts that a hand, a plug or a flex meets** **[method]**: read the mechanical drawing before the placement. Write one
+  board-side check row per part.
+  - A part with a lever, a plug face or a pin 1 mark gets a row for its direction on the board. The row reads the board
+    file. A check that reads only the case file does not see a part that is turned on the board.
+  - Read the operating directions of a multi-way switch on its drawing. They can point to the body corners, 45 degrees
+    from the body centre lines *(worked example)*. Place the part so that each direction matches the legend. Write the
+    direction map for the firmware.
+  - Model a flex tail from the whole outline on the drawing, never as one strip of the finger width. A tail can be wide
+    next to its module, and off centre. It seats at the stop of the connector. Read the stop depth in the section view.
+  - Read where each dimension line ends before you use the number. A vector drawing gives the line ends as numbers. Check
+    the scale on three printed dimensions.
+  - Read the height of each part under a flex tail or a mating board from a datasheet read of this session. The free
+    height under a mating board differs by place. Record it per area.
+  - Locating holes go through every layer. Check the holes against the inner copper and the planes before the lands. Such
+    a part cannot make a small move on a routed board.
+  - Before any build, check a move against the courtyards of the neighbours. Check it against the copper of the nets that stay.
 
 ## 12. Creepage and clearance for the voltage class **[physics + owner choice]**
 Below 60 V DC / 30 V AC (SELV) the fab minimum spacing governs. Above it, the spec names the standard (IEC 60664-1 / IPC-2221 tables: pollution
@@ -496,6 +615,12 @@ reviewer can read); an isolated section (USB isolator, mains) gets a keep-out zo
   stricter rule than the class is invisible to the router and appears afterwards.
 - **One canary per custom rule** **[convention]**. Copy the board without zones, add one deliberate miss per rule, and assert that the
   DRC flags each one. A rule with a wrong layer keyword or a wrong condition otherwise fails silently.
+- **A CAD CLI can cap its lists** **[checker]**. One CLI stops the unconnected list at 499 items and each other class at 199
+  *(worked example)*. A count that repeats on every board is a limit. A gate that reads a capped list reads a sample. Take
+  the full unconnected list from the board, and name the source beside each count. Compare the counts and the classes under
+  the cap. A row diff of a capped class is noise.
+- **Check every via against every pad hole and slot, edge to edge, before a fab upload** **[checker]**. A DRC may not test a
+  via hole against a slot hole. A fan-out that puts a via on a pad of its own net can put it inside a plated slot.
 
 ## 15. Route-quality classes **[convention + owner choice]**
 Per net: routed / direct (MST over pads) meander ratio, segments, vias, layer changes, min/max width vs class, stubs, acute corners, layers used.

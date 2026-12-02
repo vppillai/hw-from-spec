@@ -1,6 +1,6 @@
 # CHANGELOG — hw-from-spec
 
-## Current state (0.13.1): read this instead of replaying the entries below
+## Current state (0.14.0): read this instead of replaying the entries below
 
 - **Procedure** `SKILL.md`: day-1 setup + the kickoff questionnaire (A0 scope, then every owner decision the scope needs, recommended answers,
   fourteen batches at most), layout-forward design from kickoff to G1 (floorplan, channel and escape counts, power-stage templates,
@@ -10,7 +10,8 @@
   blind reviews with a record-reading verifier, layout + fab DFM mirror, the case pipeline with two PURE mesh gates (census margin, print-DFM
   floor), the stability row for anything that stands free (kickoff C12) and the three assembly-model rows (every placement det +1, a fit row per
   mating pair, an orientation row per one-sided part type, a fit row pair per degree of freedom — renders are not evidence of buildability),
-  the power-path proof on the routed copper before G2, the double-blind drawing round at M1 of a printed part, the printed-case fit round (one short locating feature per parting line with its bind angle, seams in notches off the
+  the power-path proof on the routed copper before G2, the stalled-router method with board identity by content and the item diff,
+  the change-set round for a routing-driven change, the freeze with recorded risks, the double-blind drawing round at M1 of a printed part, the printed-case fit round (one short locating feature per parting line with its bind angle, seams in notches off the
   contact faces, a fit coupon before the parts, G-code as the evidence for every print claim), the software track, release cut + production cut + the arrival checklist + spec errata, agent operations with a measured resource budget
   (measure → audit → change; previews on the fast engine, geometry of record on the engine that passes the mesh gates; caches as determinism checks), the retro,
   the next revision (one study per open area; a blind pass per discipline per gate), measurements that check their own counters,
@@ -45,6 +46,51 @@
   address and public pull-request numbers excepted) — `scripts/generic_lint.py` reads the whole repo
   (CHANGELOG and docs included; history keeps its measured numbers), a fenced worked example keeps numbers and kinds but never a name, and the
   repo carries no project retro (a retro report is folded, then deleted).
+
+## 0.14.0 - 2026-12-01 - Stalled routers, board identity, the change-set round and the freeze
+
+Source: the project log of 2026-11-14 to 2026-12-01. A dense board stalled in scripted routing and closed after a scripted
+plan of drawn exits. Order previews and a freeze with recorded risks followed. This is a minor bump: a new review round and
+two new procedure steps.
+
+### Added
+- `SKILL.md` §1.4: converging to a freeze. One decision row lists the cuts, the accepted risks and what is not cut.
+- `SKILL.md` §2: a gate must be able to fail, and a variant board owns its inputs. §5: the change-set round for a design change that fixes routing after G1.
+- `references/pcb-layout-dfm.md` §1.6: when the scripted router stalls. It covers the open-item classes, the fixed walls, the
+  lay-alone test and the placement gate. It also covers the band flow count, scratch stack-ups, the carry and the local rip.
+- `references/pcb-layout-dfm.md` §1.7: board identity by content, the item diff, fills by area and Gerber sets as objects. It
+  also holds the proof of a revision that changes values only.
+- `references/pcb-layout-dfm.md` §1.1: a placement record with a lock, one target pin per small part, two-port templates.
+- `references/pcb-layout-dfm.md` §1.5: a return row per power pin class and a rail row from the input connector. Review row 8.
+- `references/pcb-layout-dfm.md` §10: offsets keyed on the fab part code with a date, and the rotation sign check.
+  The placement file is in the Gerber frame.
+- `references/pcb-layout-dfm.md` §11: the drawing read for parts that a hand, a plug or a flex meets.
+- `references/pcb-layout-dfm.md` §14: capped CLI lists and the via against slot check.
+- `references/fab-dfm.md` §2 item 8: a control run with every candidate. §5: three quote form lines.
+- `references/part-verification.md`: stock against the run need, the DC bias read before a package shrink, the BOM rating, maker curves, consigned parts
+  and the part change sweep.
+- `references/schematic-phase.md` §2: the safety-net pin check and the BOM row of a part that becomes fitted. §7: the sweep
+  when a block leaves, thermal states, loss terms and the fuse limit.
+- `references/agent-ops.md` §4: four review lines. §5.1: three remote lines. §5.3: seven shell and worktree lines. §8 item 11:
+  the disk check.
+- `references/high-speed-si.md` §7.1: one direction per mesh study, the ordered mesh series, the end by time and the
+  record taper.
+- `references/high-speed-si.md` §11: the bias outside U, the yield error, the fit check, shared model code, named gate runs and accept bands. §15 items 71 to 75. §16: run folders.
+- `references/pitfalls.md`: 67 dated lines in the process, agents, tooling, CAD, layout, SI, silk, fab, sourcing, case and documentation sections.
+
+### Changed
+- `references/pcb-layout-dfm.md` §10: the fab's engineer rows are grouped by fab part code and footprint, with the date. A measured
+  row per code overrides a seed row by footprint name. A part marked consigned is the one exception to the empty fab-code stop.
+- `SKILL.md` §1.3 and `references/pcb-layout-dfm.md` §0.8: a stalled router gets the diagnosis of §1.6 before the return to the gate.
+- `references/part-verification.md` gates: the rotation line names the measured row per fab part code.
+- `references/high-speed-si.md` §15 item 65 names items 67 to 75.
+- Version 0.14.0 in `SKILL.md`, `README.md` and "Current state".
+
+### Not done
+- No script computes the content signature or the item diff. The project builds both from its own board dump.
+- No template holds the accepted-risk file. No eval asserts the new rows yet.
+- Left out as tool-specific or single-design: the solver, router and container tool findings of one project, and its
+  switching-stage values.
 
 ## 0.13.1 - 2026-11-14 - Power-path proof, SI model checks, bench reads and remote polls
 
