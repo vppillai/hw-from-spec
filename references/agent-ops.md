@@ -135,6 +135,12 @@ A vague brief costs a rework round. Brief every worker from `templates/AGENT_BRI
   the round (for a delta audit) and the one-paragraph waiver list without reasoning. The verifier annex holds the decision log, the known/open list with
   dispositions and the errata. Only the verifier gets the annex (SKILL.md §5 steps 3 and 4).
 - Reviewers never read other reviewers' output nor the author's reasoning (name the forbidden file patterns explicitly in the prompt).
+- Freeze the tree for the whole review. A decision that lands in the work tree during the review makes the reviewer pin files by commit.
+- A blind reviewer does not hold the order history. Check each finding against the measured records before the fix. Then check the date
+  of the record. The newest measurement rules, and a reading from an old order can be wrong today.
+- Two models that agree within 1 % may share their code. Ask if the writer of one read the other.
+- A reviewer who reads raw files does not see a rule that lives in a script. State such a rule in the record, beside each value it changes.
+- A fault found on one board of a family is a check row for every board of the family, on the same day.
 - Measure each reviewer claim on the model before you act on it. A reviewer that reads a render can misread a clearance or a flow direction.
   The adversarial verification bullet below gives the method.
 - External models run through a second agent CLI: `agent -p --mode ask --model <m> --output-format text "<prompt>"` from the frozen worktree. The ask
@@ -314,6 +320,12 @@ prove the host. The rules below keep the host safe and the jobs alive.
 - **Never push a records folder with `--delete` to a shared remote checkout.** A later push deletes the records that an earlier job
   wrote there before the fetch. Three records were lost that way in one day *(worked example)*. Write remote outputs under the
   ignored build folder, and pull them from there. Rebuild a lost table from its job log.
+- A push with delete also removes a job file that is not fetched yet. Fetch first, then push.
+- After a host outage, read the result code file of each parked job before you queue its rerun. A parked job can have ended on its host.
+- A smoke job uses the production form of the run: a short copy of a queued job. A self-test can need files that the push set does
+  not carry. Read the speed of a lane from the first steps of the real model, not from a coarse smoke.
+- For an unattended period, give each lane one chained job. It does its runs in order and logs a result code for each run. The
+  remote host then needs no dispatcher and no key.
 - **A lent host can reboot.** Keep each chain short. Keep a resubmit list in the checkpoint file. After a reboot, remove only the
   locks of jobs that are dead. Check each lock's process before you remove it.
 - **A queued batch goes stale when the owner moves a value it holds.** Stop each queued runner at once. Comment out its queue line
@@ -424,6 +436,19 @@ A licensed solver on a shared cluster belongs to other people's work. Your job r
   `/usr/bin/nice`. Export such variables inside the job script, after the shell starts.
 - For a copied runtime, set `DYLD_FALLBACK_LIBRARY_PATH`, not `DYLD_LIBRARY_PATH`. The fallback acts only on a missing
   library, so a Python wheel keeps its own bundled libraries.
+- `git stash` is shared by all worktrees of a repository. A `git stash pop` in a clean worktree applies the entry of another line of
+  work. Do not use the stash in a worktree. Compare against a commit with `git show`.
+- A new agent worktree can start at an old commit. Check that the decision row of the task exists before any work. If it does not,
+  fast-forward to the branch that the brief names.
+- A clean `git status` says nothing about the ignored build folder, and a silent agent can still run commands. Before a takeover,
+  look at the live processes of the worktree and at the newest files in its build folder.
+- A wait loop on `pgrep -f` can match its own shell and never end. Wait on a file or on a log line. Test each watcher once against
+  a condition that is already true.
+- A chain step that is a gate ends with one of three last lines: pass, GATE FAIL or BUILD ERROR. A gate FAIL is a reading, and the
+  chain can read it. A wrapper that greps a build log must still print the line that says why a build stopped.
+- A double quote inside a command string for `bash -c "..."` ends the string. The steps after it do not run, and the job still reads
+  rc 0. Check that each step ran before the next job starts. Stop a chain when its first step writes no output.
+- Keep your scripts in a folder of your own inside a shared scratch folder. A stray file there can shadow a standard module.
 - After a session restart, the dead session's worktree locks block a cleanup. Read the lock reason with
   `git worktree list --porcelain`. If it names a process id, check that the process is gone (`ps -p <pid>` finds nothing). If it names
   none, check that no live session uses the path. Check the worktree for uncommitted and unmerged work, then unlock.
@@ -545,6 +570,11 @@ audit, then change.
    (`scripts/iteration_gate.sh -- "<generator> --check" "<grader>"`) is that loop under the read-only guard.
 10. **The project's CLAUDE.md carries the five operating lines** (`templates/CLAUDE.md` "Agent operations": wrapper only, ≤ pool writing agents,
     one record round per batch, the caching + engine policy, one-knob changes inline) with the host's pool number filled from `scripts/project.py env`.
+
+11. **Check the free disk on a schedule during a long agent run.** Set a floor. Under the floor, remove only the worktrees that are merged
+    and clean, and report each removal. Never remove a worktree with uncommitted, unmerged or unfetched work. The compute ledger of §5.1
+    names the jobs that are not fetched. Measure a cache by file type before you size or delete it. A result cache can hold its inputs
+    too: one cache of 20 GB held under 1 GB of results *(worked example)*.
 
 <!-- worked example: begin (2026-09-30 — the one fenced example of this reference; the rules above are the generic form) -->
 Worked example — one measured round on a 14-core / 24 GB laptop, three agents, a two-piece printed case with a lid chain and a caps chain:

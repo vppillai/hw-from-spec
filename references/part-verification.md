@@ -23,6 +23,13 @@ The rule covers every fact a design or a study takes from a part, not only the f
 - Read the stock of the exact size you need. One family stocked its short part deeply and its long part thinly.
 - A distributor API can give stock per package variation (reel, cut tape, tray). A null top-level stock does not mean no stock.
   Read every variation.
+- "A part exists at the fab" needs a stock line against the run need. A grade can exist with too few pieces for the run.
+- A part that goes back to an old MPN gets a new stock read. The old row is not a live read. Read the stock at each gate and
+  before a freeze: one regulator went from thousands to 0 in four days *(worked example)*.
+- A package shrink can change the dielectric with no word in the diff. Read the DC bias curve on the maker page of the exact part
+  before a size change. The class letter does not rank the bias loss. A capacitor value on a datasheet line is the value under bias.
+- Write the rating from the datasheet in the BOM row, not the words of the brief or of the decision row.
+- A maker page can hold its curves as numbers. Read those numbers, and read the test condition of each curve from the data.
 
 ## Tags
 | Tag | Meaning | Allowed on a fitted part? |
@@ -64,6 +71,8 @@ Record every endpoint that answered in `90-log/ENV.md`; a fab that changes its A
 - **BOM ⊂ CPL** (fiducials, owner-supplied parts are CPL-only), every CPL row inside the outline, drill via count = board vias.
 - **CPL rotation**: offsets per footprint family from two independent rotation databases; only agreeing rows are `review: false`; a `+90` for 1×N headers is confirmed only by the fab's 3-D preview. The REVIEW worklist follows the rule (unverified offset), not the side.
 - **Alternates**: `Alt_MPN` / `Alt_LCSC` fields on every symbol; alternates are verified the same way.
+- **Consigned parts**: a consigned part is a schematic field, not a note. An empty fab-code field, `Confidence: N/A` and a distributor key move the part from the BOM file to the procurement file. The BOM, the CPL and the procurement file then agree by construction. Never put a fab code with no stock in the fab-code field. Give the row its own datasheet key. Take the distributor variation with stock and the smallest order quantity, not the full reel. A polarised consigned part goes on the placement confirmation list (`pcb-layout-dfm.md` §10).
+- **Part change sweep**: a part change leaves stale figures in every model that reads the part. In the commit of the change, search the old MPN in the spec, the ratings, each model input and the test plan. Search the test plan for the effect of the part, not only its refdes. Check each old MPN against the regenerated BOM, because one row can carry two uses.
 
 ## Datasheets (rule 3)
 Every VERIFY item in the findings is closed by reading the primary datasheet, page/section cited in `10-spec/datasheet_notes/<part>.md`, before the

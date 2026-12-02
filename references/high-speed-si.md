@@ -508,6 +508,16 @@ screen, bounds and fixes, sign-off and review. The sections after this one hold 
   model again. A value that moves is not converged. One outer loop moved 2.15 dB on a first-order absorbing boundary for 0.55 mm
   more margin. On a perfectly matched layer (PML) it moved 0.07 dB *(worked example)*. Keep the boundary type that holds still.
   Use it in every pair (§10.2).
+- Refine each direction alone before you claim a plateau **[method]**. A mesh study that refines x and y and holds z says nothing
+  about z. One run with z refined alone moved the value as much as the whole x-y step *(worked example)*. Test if two mesh terms
+  add with one run that has both changes.
+- Make a twin run differ in one thing only **[method]**. Order the twin runs by what they refine before you call their spread a
+  scatter. A spread that follows the refinement is a bias with a sign, not a random term.
+- End a run by time, not by a step cap, when you compare runs of different meshes **[method]**. A finer mesh has a shorter time
+  step. Get the real time step from a short start before a long run goes out. The estimate of the model builder was 15 to 25 %
+  off *(worked example)*.
+- Taper the end of a time record that is cut before it decays **[method]**. A cut record puts a ripple on every curve, and the
+  difference of two such runs is wrong. To test a short-record rule, cut long records that are on disk. The test costs no run.
 - A 2x-thru for de-embedding reuses the DUT's mesh at its ports **[method]**. With its own mesh the thru reads a flat loss that the de-embedded
   part then shows as gain.
 
@@ -841,6 +851,19 @@ These rules apply to every pair.
 - A waiver needs independent support: the channel-level result, an active margin on the same structure and a documented precedent. Confirm it
   again after any design change.
 - Give every known model bias its sign. A receiver model that terminates twice is pessimistic; a pass with it stands, with the note.
+- **Correct a known bias, and put only its uncertainty into U** **[method]**. A nominal value moved by a mesh gap, with the mesh
+  term kept in U, counts the mesh twice. Keep the bias in the gate as its own keyed number, with its sources. State what each
+  uncertainty is: a fixed shift, or a random error with a sigma. The two readings give different yields.
+- **Give a Monte Carlo yield its standard error** **[method]**. State the distance to the line in standard errors. The count error
+  says nothing about the model error. State both.
+- **Check a fitted model against its own data at every point** **[method]**. Check it over the whole band, after every correction
+  that the code adds. Fit corner differences through the nominal point, and print the signed miss per corner. A lever is not a
+  flat gain on the whole curve. Put the curve of the study run into the model.
+- **Name each input of a gate in the file of record** **[method]**. A rule that takes the best run on disk changes the gate when a
+  study run lands. A named input with a missing run stops the gate. A what-if takes its list on the command line and prints
+  that it is not the gate.
+- **Write the accept bands of a proof run before it lands** **[method]**: confirmed, weaker but passing, and disagrees. Give each
+  as a value range. The read is then a lookup, not a judgement.
 - **Size each correction term again when the binding corner moves** **[method]**. A correction in dB holds only at the corner,
   pair and frequency where you sized it (§7.1). The artefact adds as a complex term, so its sign in dB follows the relative
   phase. Carry it as a complex term, or size it again at each corner that a verdict uses. A retune that moves the worst corner
@@ -998,12 +1021,17 @@ Give each reviewer the frozen study, the yaml, the scripts and this list. Give n
 62. Does each pair difference exceed the summed time-cut noise of its two runs? Where the mesh lines differ, does it exceed the mesh spread? Does the pair differ in one knob only?
 63. Does each control match the run of record of its geometry? Was the boundary type tested first on each control that did not?
 64. Does each re-trim slope come from a pair on the stack-up in use? Is the proposed point one run of that pair?
-65. Does each lane's tier (§0.0) hold for its rate, length and margin? Judge the lane by the evidence of its tier only. Items 3 to 64 and 67 to 70 apply to tier-3 lanes.
+65. Does each lane's tier (§0.0) hold for its rate, length and margin? Judge the lane by the evidence of its tier only. Items 3 to 64 and 67 to 75 apply to tier-3 lanes.
 66. Were the stub and placement budgets of each fast line set before G1 (§5)? Does the model of record run at those values? This item applies to every tier.
 67. Was the box grown once on each absorbing-boundary model, and did the value hold still?
 68. Was the board checked against the model in both zones: inside the box, and out to the first copper the model does not draw?
 69. Did each changed model reproduce the old mode before it answered the new question?
 70. Was each hole pattern run on its own loop, not carried from another pattern?
+71. Was each mesh direction refined alone, and does each twin run differ in one thing only?
+72. Were runs of different meshes ended by time, with each cut record tapered before a difference?
+73. Is each known bias a keyed number of its own, with only its uncertainty in U?
+74. Does each Monte Carlo yield state its standard error? Was each fit checked against its own data at every point?
+75. Is each gate input named in the file of record? Were the accept bands of each proof run written before it landed?
 
 ## 16. Records
 
@@ -1020,5 +1048,7 @@ Give each reviewer the frozen study, the yaml, the scripts and this list. Give n
 - Each iteration ends with a verdict table (converged / cross-checked / verdict), a risk register, proposed decision rows and learnings.
 - Results of record live beside the study. Figures are generated. The solver export (Gerber, drill, stack-up and port table of exactly the
   solved copper) lets a commercial tool repeat a run.
+- Write the effective overrides and a hash of the solved copper into each run folder. A folder name does not say what a run is.
+  When a study run becomes a run of record, say so in the record, with the date.
 - When a predecessor's runs are reused, read the diff of its last commit first. One slip in an indentation left every ground pad floating
   *(worked example)*.
