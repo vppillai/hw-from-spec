@@ -65,7 +65,7 @@ feeds the `netlist_net` checks of `scripts/traceability.py`.
   flag on a net that a power-output pin drives.
 - ERC with zero errors proves little on a label-based schematic. Add a netlist check with the exact pin set of each safety net.
   It finds a rename miss that ERC does not.
-- Prove a revision that changes values only with a netlist diff. The refs, nets and footprints of the old and the new netlist are equal.
+- A revision that changes values only is proved by a netlist diff (`pcb-layout-dfm.md` §1.7).
 - A DNP part that becomes fitted needs a BOM row. The sheet row alone gives no quantity and no stock verdict.
 
 ## 3. Map checks
@@ -251,18 +251,13 @@ Run these before the spec fixes a target or a board split. A study of §6 cites 
 - **When a block leaves the design, sweep what it served.** Its satellites on other sheets stay: gate drivers, pulls, a
   supervisor. Tie each gate to a fixed level in the same pass, and list the parts with no job. Trace each cut net to a source
   and a load. A removed bus switch also isolated things: list what it isolated, not only what it routed. A removed power mux
-  changes firmware rules far from it. A reading of another kind does not replace a removed monitor: sort each rule the
-  monitor served by its need.
-- **A variant board owns its inputs.** A board that reads the source files of another board breaks when that board changes.
-  Freeze a byte copy under the variant's own name, at the commit of its record. List the files that stay shared. Trace the
-  file opens of the generator to find every input. Keep a study as a named generator option that is off by default.
-- **A generator that no gate runs stays broken for days.** Add a guard that runs it and compares the output byte for byte.
+  changes firmware rules far from it. When a monitor leaves, list each rule that read it. Name the new source of each rule, or drop
+  the rule. A voltage reading cannot serve a rule that needs a current.
 - **Run a thermal model for each operating state that the spec defines**, not for one stacked premise. State which board a
   thermal resistance figure is for. A part with no thermal pad does not reach the datasheet figure on a land with no vias.
-  Carry the still-air coefficient as a band. Put the oscillator tolerance in the loop corners and in the thermal corners.
-- **Put every loss term in the loss map**: the output-charge and recovery loss of the switch, and the gate drive when the
-  controller feeds it from the input. Take the gate charge at the current of the edge, with the gate resistor of record.
-  A second switch in parallel moves loss from one side of the stage to the other.
+  Carry the still-air coefficient as a band. Put the switching-frequency tolerance in the thermal corners.
+- **Put every loss term in the loss map.** Include the output-charge and recovery loss of each switch. Include the gate-drive
+  loss in the controller when its regulator feeds the gates from the input. Size the edge loss from the switching charge at
+  the current of the edge, with the gate resistor of record.
 - **Judge a track behind a resettable fuse at the trip current.** The fuse does not protect a thin track between its hold
-  current and its trip current. For two electronic fuses in parallel, the on-resistance spread sets the share. Give each
-  part its own limit, and state the assumed spread when the datasheet gives no minimum.
+  current and its trip current. Take the trip current at the lowest ambient from the derating curve.

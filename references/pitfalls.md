@@ -365,13 +365,9 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A YAML plain scalar broke on a colon and space, and a flow mapping broke on a comma inside a part number. Quote both, and parse after each scripted edit — 2026-11-09 [tooling/yaml].
 - A selftest called `input()` on an open pipe and held a record round for 40 minutes. Batch scripts take stdin from `/dev/null` — 2026-11-11 [tooling/batch] (`agent-ops.md` §5.3).
 - The slicer updated itself and changed a base profile. Pin the version, slice the kit with it, and record it per plate — 2026-11-11 [tooling/slicer] (`print-kit.md` §4).
-- The md5 of a saved board differed on four builds of one board; the md5 of the sorted lines was equal. The tool writes the tracks in a changing order — 2026-11-28 [tooling/identity] (`pcb-layout-dfm.md` §1.7).
-- `sort` without `LC_ALL=C` gave another line order on another OS, so another md5. State the locale with every sorted-line hash — 2026-11-30 [tooling/identity].
 - A replay proof held seven hash lines, and five silk titles moved unseen. A proof proves only what its lines hold — 2026-11-27 [tooling/identity] (`pcb-layout-dfm.md` §1.7).
 - Two Python versions round a distance differently, and two hosts packed one variant differently. Name one build host of record — 2026-11-26 [tooling/hosts].
 - A 0.05 mm raster read one cut as two values. Check a row near its limit with polygons, and name the measure beside each number — 2026-11-26 [tooling/raster].
-- `d.get(k) or default` is wrong when a valid value is 0. The first copper layer has the id 0 — 2026-11-28 [tooling/python].
-- A YAML merge key merges one level only. A variant that adds one key to a base dict replaces the whole dict — 2026-11-27 [tooling/yaml].
 - A study key that names a site built a board with no change and no message when nothing matched. Such a key must stop the build — 2026-11-30 [tooling/keys].
 
 ## kicad / drc / swig *(worked examples; the mechanism generalises to any CAD CLI)*
@@ -391,9 +387,8 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - The CLI stopped the unconnected list at 499 items, so every start board read the same count. Take the full list from the board — 2026-11-27 [kicad/drc] (`pcb-layout-dfm.md` §14).
 - A wrong property name in one custom rule made the whole rules file invalid, with no parse error. The canary rule is the proof — 2026-11-27 [kicad/dru] (`pcb-layout-dfm.md` §14).
 - The zone fill moved by a tiny area when only silk texts changed, and at one corner between two equal runs. Compare fills by area — 2026-11-27 [kicad/fill] (`pcb-layout-dfm.md` §1.7).
-- Two zones of one net with one priority that overlap give a DRC error. Cut a window with a zone of the other net at a higher priority — 2026-11-28 [kicad/zones].
+- On one CAD version, two zones of one net with one priority that overlap gave a DRC error *(worked example)*. Cut a window with a zone of the other net at a higher priority — 2026-11-28 [kicad/zones].
 - A pour island with no via reads as a zone-to-zone item at the zone origin, with no pad. Find the island in the filled polygons — 2026-11-26 [kicad/fill].
-- A newer router version gave 199 DRC errors where the old one gave 1. A new router version needs its own DRC run — 2026-11-25 [layout/router].
 
 ## layout
 - A 0.62 via ring at 0.16 rules cannot sit on every other pin of a 0.5 mm pitch part; alternate in/out, GND to the pour *(worked example)* — 126.
@@ -440,22 +435,23 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A transient run passed on an old path row and failed with the routed copper. Give the transient model the static window's copper — 2026-11-13 [layout/power] (`pcb-layout-dfm.md` §1.5).
 - A set point raised for the static window can break the transient window. Check the release top before you raise it — 2026-11-13 [layout/power] (`pcb-layout-dfm.md` §1.5).
 - A per-grant set point showed a zero top margin on the nominal path only. Run a low-resistance path row for every lower grant — 2026-11-14 [layout/power] (`pcb-layout-dfm.md` §1.5).
-- Router settings moved the open count by 3 of 83. The cause was in the board rows, not in the router — 2026-11-25 [layout/router] (`pcb-layout-dfm.md` §1.6).
-- A packer moved 341 of 590 parts after one part moved, on equal seeds. Freeze the sites in a record with a lock — 2026-11-27 [layout/placement] (`pcb-layout-dfm.md` §1.1).
-- An area sum said that the parts fit; a site count said 14 sites for 17 parts — 2026-11-27 [layout/placement] (`pcb-layout-dfm.md` §1.1).
+- A newer router version read 199 DRC errors or more (a capped list) where the old one read 1. A new router version needs its own DRC run — 2026-11-25 [layout/router].
+- Router settings moved the open count by a few percent only. The cause was in the placement, not in the router — 2026-11-25 [layout/router] (`pcb-layout-dfm.md` §1.6).
+- A packer moved more than half of the parts after one part moved, on equal inputs. Freeze the sites in a record with a lock — 2026-11-27 [layout/placement] (`pcb-layout-dfm.md` §1.1).
+- An area sum said that the parts fit; a site count said that they did not — 2026-11-27 [layout/placement] (`pcb-layout-dfm.md` §1.1).
 - A mirrored switch-node pour lay over the feedback pin: the half turn at the mirror site reversed the pin order — 2026-11-25 [layout/mirror] (`pcb-layout-dfm.md` §1.1).
-- Each slice of a band held 97 paths or more. All slices together held 55, and 38 with the fields at both ends. The need was 41. Count one flow — 2026-11-28 [layout/capacity] (`pcb-layout-dfm.md` §1.6).
+- Each slice of a band held about twice the paths that the nets needed. All slices together, with the fields at both ends, held fewer than the need. Count one flow — 2026-11-28 [layout/capacity] (`pcb-layout-dfm.md` §1.6).
 - A capacity gate passed and moved the open items from the band to the pads. Run the lay-alone test on every small net — 2026-11-27 [layout/gate] (`pcb-layout-dfm.md` §1.6).
-- The same rows read 118, 83 and 34 open items on three stack-ups in one round each. Measure the stack-up question on scratch boards — 2026-11-26 [layout/stack-up] (`pcb-layout-dfm.md` §1.6).
-- Five local rip rounds of three minutes took a board from 3 open items to 0. From 12 or more, the first round rips half the board — 2026-11-26 [layout/router] (`pcb-layout-dfm.md` §1.6).
-- A removal by the DRC dangling list opened 12 connections. Test each item before you remove it — 2026-11-26 [layout/clean-up] (`pcb-layout-dfm.md` §1.6).
-- Stitch vias added after the last round cost a route that had closed. Add stitching in the template before the first round — 2026-11-30 [layout/vias].
-- Twelve output capacitors stood 1.25 mm to 4.28 mm from the ground vias, behind a thin neck, and the DRC called them connected — 2026-11-26 [layout/power] (`pcb-layout-dfm.md` §1.5).
-- Twelve pull-ups behind a connector made twelve nets cross the pin rows. Put a pull-up on the side where its net already runs — 2026-11-26 [layout/placement].
+- The same rows on three stack-ups showed the gap between them in one round each. Measure the stack-up question on scratch boards — 2026-11-26 [layout/stack-up] (`pcb-layout-dfm.md` §1.6).
+- A few short local rip rounds closed the last three open items of a board. From a dozen open items, the first round rips half the board — 2026-11-26 [layout/router] (`pcb-layout-dfm.md` §1.6).
+- A removal by the DRC dangling list opened a dozen connections. Test each item before you remove it — 2026-11-26 [layout/clean-up] (`pcb-layout-dfm.md` §1.6).
+- Stitch vias added after the last round cost a route that had closed. Add the return vias that the design needs in the template, before the first round — 2026-11-30 [layout/vias].
+- A row of output capacitors stood several millimetres from the ground vias, behind a thin neck, and the DRC called them connected — 2026-11-26 [layout/power] (`pcb-layout-dfm.md` §1.5).
+- Pull-ups behind a connector made each of their nets cross the pin rows. Put a pull-up on the side where its net already runs — 2026-11-26 [layout/placement].
 - A datasheet layout line was read in the notes and still open on the board. Measure each "close to the pin" line on the board — 2026-11-27 [review/layout].
 - A slide switch stood with its lever under the board through two passes: no board-side row read its direction — 2026-11-26 [layout/mech] (`pcb-layout-dfm.md` §11).
 - The four directions of a multi-way switch pointed to its body corners. A bring-up reviewer found it on the drawing — 2026-12-01 [layout/mech] (`pcb-layout-dfm.md` §11).
-- A display tail was modelled as one strip. The drawing shows a wide part beside the module, and it lay over a switch — 2026-11-30 [layout/mech] (`pcb-layout-dfm.md` §11).
+- A flex tail was modelled as one strip. The drawing shows a wide part beside the module, and it lay over another part — 2026-11-30 [layout/mech] (`pcb-layout-dfm.md` §11).
 - A switch with locating holes found no place in a search of the whole band: its holes met inner copper at every site — 2026-12-01 [layout/mech] (`pcb-layout-dfm.md` §11).
 
 ## si / high-speed (`references/high-speed-si.md` carries the rules; one line each here)
@@ -551,7 +547,7 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A nominal value was moved by a mesh gap while the mesh term stayed in U. That counts the mesh twice — 2026-11-28 [si/budget] (`high-speed-si.md` §11).
 - A fit printed a small error before its code added an offset. The offset moved every corner by more than 1 dB — 2026-11-29 [si/fit] (`high-speed-si.md` §11).
 - A yield gate moved when a study run landed under the tag of record: the gate took the best pair on disk — 2026-11-28 [si/gate] (`high-speed-si.md` §11).
-- A pass by 0.2 points at 40 000 units was 1.9 standard errors from the line — 2026-11-30 [si/yield] (`high-speed-si.md` §11).
+- A yield pass by a fraction of a point was under two standard errors from the line at the first unit count — 2026-11-30 [si/yield] (`high-speed-si.md` §11).
 - A cut time record read a pair difference wrong by 0.9 to 2.4 times. With a taper on the record end, the pair was right — 2026-11-26 [si/time] (`high-speed-si.md` §7.1).
 - Two finer runs ended early under a step cap, because the real time step was shorter than the estimate — 2026-11-29 [si/time] (`high-speed-si.md` §7.1).
 - A reviewer could not tell if two run tags were one geometry: the folders held no parameter file — 2026-11-29 [si/records] (`high-speed-si.md` §16).
@@ -633,7 +629,7 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A single-source part lost two thirds of its stock in 11 days. Project the stock to the order date from dated reads — 2026-11-10 [sourcing/stock] (`part-verification.md` gates).
 - A remembered fab code was wrong by a factor of ten in the value. The live read caught it — 2026-11-28 [sourcing/live].
 - Stock halved in two days on one code, and fell from thousands to 0 in four days on another — 2026-11-30 [sourcing/stock] (`part-verification.md`).
-- A grade existed at the fab with 43 pieces against a need of 72. "A part exists" needs a stock line — 2026-11-27 [sourcing/stock] (`part-verification.md`).
+- A grade existed at the fab with fewer pieces than the run needed. "A part exists" needs a stock line — 2026-11-27 [sourcing/stock] (`part-verification.md`).
 - A package shrink turned two capacitors from X7R to X5R with no word in the diff. One lost a quarter of its value at the rail voltage — 2026-11-27 [sourcing/bias] (`part-verification.md`).
 - A consigned part carried a fab code with stock 0. The code moved it back into the fab's BOM. Leave the field empty — 2026-11-30 [sourcing/consigned] (`part-verification.md` gates).
 - A distributor datasheet link was an image catalogue with no text layer. A contact sheet of thumbnails finds the rating page — 2026-11-27 [sourcing/datasheet].

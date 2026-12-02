@@ -49,13 +49,13 @@
 
 ## 0.14.0 - 2026-12-01 - Stalled routers, board identity, the change-set round and the freeze
 
-Source: the project log of 2026-11-14 to 2026-12-01. A dense board stalled in scripted routing and closed after a hand plan.
-Three boards then went through order previews, and a freeze with recorded risks. This is a minor bump: a new review round
-and two new procedure steps.
+Source: the project log of 2026-11-14 to 2026-12-01. A dense board stalled in scripted routing and closed after a scripted
+plan of drawn exits. Order previews and a freeze with recorded risks followed. This is a minor bump: a new review round and
+two new procedure steps.
 
 ### Added
 - `SKILL.md` §1.4: converging to a freeze. One decision row lists the cuts, the accepted risks and what is not cut.
-- `SKILL.md` §2: a gate must be able to fail. §5: the change-set round for a design change that fixes routing after G1.
+- `SKILL.md` §2: a gate must be able to fail, and a variant board owns its inputs. §5: the change-set round for a design change that fixes routing after G1.
 - `references/pcb-layout-dfm.md` §1.6: when the scripted router stalls. It covers the open-item classes, the fixed walls, the
   lay-alone test and the placement gate. It also covers the band flow count, scratch stack-ups, the carry and the local rip.
 - `references/pcb-layout-dfm.md` §1.7: board identity by content, the item diff, fills by area and Gerber sets as objects. It
@@ -68,22 +68,24 @@ and two new procedure steps.
 - `references/fab-dfm.md` §2 item 8: a control run with every candidate. §5: three quote form lines.
 - `references/part-verification.md`: stock against the run need, the DC bias read before a package shrink, consigned parts
   and the part change sweep.
-- `references/schematic-phase.md` §2: the safety-net pin check and the netlist diff. §7: the sweep when a block leaves,
-  variant inputs, thermal states, loss terms and fuse limits.
-- `references/agent-ops.md` §4: five review lines. §5.1: four remote lines. §5.3: seven shell and worktree lines. §8 item 11:
+- `references/schematic-phase.md` §2: the safety-net pin check and the BOM row of a part that becomes fitted. §7: the sweep
+  when a block leaves, thermal states, loss terms and the fuse limit.
+- `references/agent-ops.md` §4: four review lines. §5.1: three remote lines. §5.3: seven shell and worktree lines. §8 item 11:
   the disk check.
 - `references/high-speed-si.md` §7.1: one direction per mesh study, twin runs, the end by time and the record taper. §11: the
-  bias outside U, the yield error, the fit check, named gate inputs and accept bands. §15 items 71 to 75. §16: run folders.
-- `references/pitfalls.md`: 71 dated lines in the process, agents, tooling, CAD, layout, SI, silk, fab, sourcing, case and records sections.
+  bias outside U, the yield error, the fit check, shared model code, named gate runs and accept bands. §15 items 71 to 75. §16: run folders.
+- `references/pitfalls.md`: 67 dated lines in the process, agents, tooling, CAD, layout, SI, silk, fab, sourcing, case and documentation sections.
 
 ### Changed
-- `references/pcb-layout-dfm.md` §10: the fab's engineer rows are grouped by fab part code and footprint, with the date. A part
-  marked consigned is the one exception to the empty fab-code stop.
+- `references/pcb-layout-dfm.md` §10: the fab's engineer rows are grouped by fab part code and footprint, with the date. A measured
+  row per code overrides a seed row by footprint name. A part marked consigned is the one exception to the empty fab-code stop.
+- `SKILL.md` §1.3 and `references/pcb-layout-dfm.md` §0.8: a stalled router gets the diagnosis of §1.6 before the return to the gate.
+- `references/part-verification.md` gates: the rotation line names the measured row per fab part code.
 - `references/high-speed-si.md` §15 item 65 names items 67 to 75.
 - Version 0.14.0 in `SKILL.md`, `README.md` and "Current state".
 
 ### Not done
-- No script computes the content hash or the item diff. The project builds both from its own board dump.
+- No script computes the content signature or the item diff. The project builds both from its own board dump.
 - No template holds the accepted-risk file. No eval asserts the new rows yet.
 - Left out as tool-specific or single-design: the solver, router and container tool findings of one project, and its
   switching-stage values.

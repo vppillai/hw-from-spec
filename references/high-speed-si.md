@@ -511,13 +511,14 @@ screen, bounds and fixes, sign-off and review. The sections after this one hold 
 - Refine each direction alone before you claim a plateau **[method]**. A mesh study that refines x and y and holds z says nothing
   about z. One run with z refined alone moved the value as much as the whole x-y step *(worked example)*. Test if two mesh terms
   add with one run that has both changes.
-- Make a twin run differ in one thing only **[method]**. Order the twin runs by what they refine before you call their spread a
-  scatter. A spread that follows the refinement is a bias with a sign, not a random term.
+- Order the runs of a mesh series by what they refine before you call their spread a scatter **[method]**. A spread that follows
+  the refinement is a bias with a sign, not a random term. Each pair of the series differs in one knob (§10.2).
 - End a run by time, not by a step cap, when you compare runs of different meshes **[method]**. A finer mesh has a shorter time
   step. Get the real time step from a short start before a long run goes out. The estimate of the model builder was 15 to 25 %
   off *(worked example)*.
 - Taper the end of a time record that is cut before it decays **[method]**. A cut record puts a ripple on every curve, and the
-  difference of two such runs is wrong. To test a short-record rule, cut long records that are on disk. The test costs no run.
+  difference of two such runs is wrong. Prefer a run that decays. A taper costs resolution: use one length and one taper on
+  both runs, and state them. To test a short-record rule, cut long records that are on disk. The test costs no run.
 - A 2x-thru for de-embedding reuses the DUT's mesh at its ports **[method]**. With its own mesh the thru reads a flat loss that the de-embedded
   part then shows as gain.
 
@@ -851,18 +852,20 @@ These rules apply to every pair.
 - A waiver needs independent support: the channel-level result, an active margin on the same structure and a documented precedent. Confirm it
   again after any design change.
 - Give every known model bias its sign. A receiver model that terminates twice is pessimistic; a pass with it stands, with the note.
-- **Correct a known bias, and put only its uncertainty into U** **[method]**. A nominal value moved by a mesh gap, with the mesh
-  term kept in U, counts the mesh twice. Keep the bias in the gate as its own keyed number, with its sources. State what each
+- **Correct a bias of known size, and put only its uncertainty into U** **[method]**. A bias of known sign only stays a note. A
+  nominal value moved by a mesh gap, with the mesh term kept in U, counts the mesh twice. Keep the bias in the gate as its own keyed number, with its sources. State what each
   uncertainty is: a fixed shift, or a random error with a sigma. The two readings give different yields.
 - **Give a Monte Carlo yield its standard error** **[method]**. State the distance to the line in standard errors. The count error
   says nothing about the model error. State both.
 - **Check a fitted model against its own data at every point** **[method]**. Check it over the whole band, after every correction
-  that the code adds. Fit corner differences through the nominal point, and print the signed miss per corner. A lever is not a
-  flat gain on the whole curve. Put the curve of the study run into the model.
-- **Name each input of a gate in the file of record** **[method]**. A rule that takes the best run on disk changes the gate when a
-  study run lands. A named input with a missing run stops the gate. A what-if takes its list on the command line and prints
+  that the code adds. Fit corner differences through the nominal point, and print the signed miss per corner. Model each
+  lever as a curve per frequency from its study run, not as one gain on the whole band.
+- Two simulation models that agree within 1 % may share their code **[method]**. Check that the second one was written
+  independently before you count it as a second method (§6.3).
+- **Name each run that a gate reads in the file of record** **[method]** (SKILL.md §2). A rule that takes the best run on disk
+  changes the gate when a study run lands. A named run that is missing stops the gate. A what-if takes its list on the command line and prints
   that it is not the gate.
-- **Write the accept bands of a proof run before it lands** **[method]**: confirmed, weaker but passing, and disagrees. Give each
+- **Write the accept bands of a proof run before it lands** **[method]** (SKILL.md §3, check 6): confirmed, weaker but passing, and disagrees. Give each
   as a value range. The read is then a lookup, not a judgement.
 - **Size each correction term again when the binding corner moves** **[method]**. A correction in dB holds only at the corner,
   pair and frequency where you sized it (§7.1). The artefact adds as a complex term, so its sign in dB follows the relative
@@ -1027,7 +1030,7 @@ Give each reviewer the frozen study, the yaml, the scripts and this list. Give n
 68. Was the board checked against the model in both zones: inside the box, and out to the first copper the model does not draw?
 69. Did each changed model reproduce the old mode before it answered the new question?
 70. Was each hole pattern run on its own loop, not carried from another pattern?
-71. Was each mesh direction refined alone, and does each twin run differ in one thing only?
+71. Was each mesh direction refined alone? Was each mesh series ordered by its refinement before its spread was called scatter?
 72. Were runs of different meshes ended by time, with each cut record tapered before a difference?
 73. Is each known bias a keyed number of its own, with only its uncertainty in U?
 74. Does each Monte Carlo yield state its standard error? Was each fit checked against its own data at every point?

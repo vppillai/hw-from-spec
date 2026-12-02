@@ -79,8 +79,8 @@ Build the mirror before the first quote and make it part of the adopt rule.
   2× the price).
 - Read each quote case in a fresh form state. A form can keep an option of the last case, such as an electrical test row.
 - Read the quote of each layer count on its own. The stack-up fee, the via fill and the mask colour price can all change with the layer
-  count. With every via filled and capped, the silk rule and the via-beside-pad rule for open vias cost names and warnings for
-  nothing. Give the mirror and the silk pass one switch for it.
+  count. With every via filled and capped, the two rules for open vias (silk over a via, a via beside a pad) only add warnings.
+  Give the mirror and the silk pass one switch that turns both off.
 - Read the fab's assembly-mode field for each IC before the order. A fine-pitch SMD part can read as hand-soldered.
 - DFM viewer: rows read "Unanalyzed" until its own button is pressed (~60 s); the export is an icon-only toolbar item; the PDF lands in Downloads.
 - PCBA: a part with a stock shortfall is auto-deselected; a catalogue part without a fab footprint shows nothing until the paid confirm step.

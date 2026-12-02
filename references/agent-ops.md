@@ -135,10 +135,9 @@ A vague brief costs a rework round. Brief every worker from `templates/AGENT_BRI
   the round (for a delta audit) and the one-paragraph waiver list without reasoning. The verifier annex holds the decision log, the known/open list with
   dispositions and the errata. Only the verifier gets the annex (SKILL.md §5 steps 3 and 4).
 - Reviewers never read other reviewers' output nor the author's reasoning (name the forbidden file patterns explicitly in the prompt).
-- Freeze the tree for the whole review. A decision that lands in the work tree during the review makes the reviewer pin files by commit.
+- Keep the tree frozen for the whole review. If a decision lands during the review, give the reviewer the commit id, not the work tree.
 - A blind reviewer does not hold the order history. Check each finding against the measured records before the fix. Then check the date
   of the record. The newest measurement rules, and a reading from an old order can be wrong today.
-- Two models that agree within 1 % may share their code. Ask if the writer of one read the other.
 - A reviewer who reads raw files does not see a rule that lives in a script. State such a rule in the record, beside each value it changes.
 - A fault found on one board of a family is a check row for every board of the family, on the same day.
 - Measure each reviewer claim on the model before you act on it. A reviewer that reads a render can misread a clearance or a flow direction.
@@ -318,12 +317,12 @@ prove the host. The rules below keep the host safe and the jobs alive.
 - A firmware build runs offline in a pinned toolchain image, with the network off. Start each run from an empty build folder.
   A partial clean of the build folder breaks the next incremental run.
 - **Never push a records folder with `--delete` to a shared remote checkout.** A later push deletes the records that an earlier job
-  wrote there before the fetch. Three records were lost that way in one day *(worked example)*. Write remote outputs under the
+  wrote there before the fetch, and job files that are not fetched yet. Three records were lost that way in one day *(worked example)*. Write remote outputs under the
   ignored build folder, and pull them from there. Rebuild a lost table from its job log.
-- A push with delete also removes a job file that is not fetched yet. Fetch first, then push.
-- After a host outage, read the result code file of each parked job before you queue its rerun. A parked job can have ended on its host.
-- A smoke job uses the production form of the run: a short copy of a queued job. A self-test can need files that the push set does
-  not carry. Read the speed of a lane from the first steps of the real model, not from a coarse smoke.
+- After a host outage, read the result code file and the end of the log of each parked job before you queue its rerun. A parked job
+  can have ended on its host. A runner can write the result code file minutes after the job ends.
+- A smoke job uses the production form of the run: a short copy of a queued job. Read the speed of a lane from the first steps of
+  the real model, not from a coarse smoke.
 - For an unattended period, give each lane one chained job. It does its runs in order and logs a result code for each run. The
   remote host then needs no dispatcher and no key.
 - **A lent host can reboot.** Keep each chain short. Keep a resubmit list in the checkpoint file. After a reboot, remove only the
@@ -570,7 +569,6 @@ audit, then change.
    (`scripts/iteration_gate.sh -- "<generator> --check" "<grader>"`) is that loop under the read-only guard.
 10. **The project's CLAUDE.md carries the five operating lines** (`templates/CLAUDE.md` "Agent operations": wrapper only, ≤ pool writing agents,
     one record round per batch, the caching + engine policy, one-knob changes inline) with the host's pool number filled from `scripts/project.py env`.
-
 11. **Check the free disk on a schedule during a long agent run.** Set a floor. Under the floor, remove only the worktrees that are merged
     and clean, and report each removal. Never remove a worktree with uncommitted, unmerged or unfetched work. The compute ledger of §5.1
     names the jobs that are not fetched. Measure a cache by file type before you size or delete it. A result cache can hold its inputs
