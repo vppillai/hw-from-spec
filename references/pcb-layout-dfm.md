@@ -357,8 +357,8 @@ another order at each save. SKILL.md §2 asks for a content signature. This sect
   the net diff is empty, and no net is excused. Three: the Gerber compare reads equal, object for object, in each file.
   A DRC count alone is no proof, because a capped class hides rows (§14).
 - **Prove by place that a change is local.** One via that takes another net can change the fill on each copper layer that
-  it crosses. List the
-  fill pieces and the Gerber objects that differ, with the place of each. A count of changed files does not show where.
+  it crosses. List the fill pieces and the Gerber objects that differ, with the place of each. A count of changed files
+  does not show where.
 - **Compare zone fills by area and symmetric difference.** A fill can differ at one corner between two runs of equal
   inputs. A change of an item that is not copper can also move the fill. Run the chain twice before you blame a change.
 - **Write the prediction before the diff.** List the item classes that the change must move. A class that moves outside the
@@ -424,7 +424,7 @@ another order at each save. SKILL.md §2 asks for a content signature. This sect
   rests on a written fab statement stays open until the statement arrives (`references/vendor-review.md` §7).
 - Put each term of an angular budget on its own lever: peg play over the peg span, pin play over the tooling-pin span.
 - A hole that changes from plated to unplated takes another tolerance band. The nominal size of the unplated hole can
-  equal the largest plated hole. The whole band of the unplated hole then adds peg play over the old worst case. Run the
+  equal the largest plated hole. The plus tolerance of the unplated hole then adds peg play over the old worst case. Run the
   alignment sums with the band of the unplated hole first.
 - One changed term can fail more gates than the decision row names. Run every alignment gate of this section with the
   changed value before the owner sees the options.
@@ -434,7 +434,7 @@ another order at each save. SKILL.md §2 asks for a content signature. This sect
 - A pin gauge needs an empty hole. A connector boss fills a peg hole after assembly. Ask for bare boards of the same lot
   in the order, and name the guard for the case with none.
 - A spacer soldered to one board meets the other board through a screw with hole play. On that other board, check the
-  copper of other nets within the ring radius plus the hole play. The soldered side does not move.
+  copper of other nets within the outer radius of the spacer plus the hole play. The soldered side does not move.
 - Count a pin map by position per row, not by pins. One map held the right pin count and still left a power block short of pairs.
 - A connector on the bottom face mirrors x in the top view. Check in the generator that pin 1 lands on the side of its nets.
 

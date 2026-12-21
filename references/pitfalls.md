@@ -385,7 +385,7 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - Two Python versions round a distance differently, and two hosts packed one variant differently. Name one build host of record — 2026-11-26 [tooling/hosts].
 - A 0.05 mm raster read one cut as two values. Check a row near its limit with polygons, and name the measure beside each number — 2026-11-26 [tooling/raster].
 - A study key that names a site built a board with no change and no message when nothing matched. Such a key must stop the build — 2026-11-30 [tooling/keys].
-- A cut test by path length passed a point 0.02 mm beside a long track: the excess is the square of the offset. Test the distance to the segment — 2026-12-01 [tooling/geometry] (`pcb-layout-dfm.md` §14).
+- A cut test by path length passed a point 0.02 mm beside a long track: the excess grows with the square of the offset. Test the distance to the segment — 2026-12-01 [tooling/geometry] (`pcb-layout-dfm.md` §14).
 - A window list that tested end points missed a long track that crossed the window and closed the layer — 2026-12-02 [tooling/geometry] (`pcb-layout-dfm.md` §14).
 - A sign slip in a reader of a part frame mirrored a wide flex tail. Check each reader against one number of an earlier report before use — 2026-12-01 [tooling/frames].
 - A code list in an unquoted zsh variable read as one long code, and the output held one empty record. Check the count line of each batch read — 2026-12-14 [tooling/shell] (`agent-ops.md` §5.3).
@@ -482,10 +482,10 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A switch with locating holes found no place in a search of the whole band: its holes met inner copper at every site — 2026-12-01 [layout/mech] (`pcb-layout-dfm.md` §11).
 - The router put a via beside the pad where a route ended, and left a tip beyond each tap — 2026-12-01 [layout/router] (`pcb-layout-dfm.md` §1.6).
 - The router drew the last piece into a pad twice, and a set diff did not show it. Count the duplicates — 2026-12-01 [layout/router] (`pcb-layout-dfm.md` §1.6).
-- A net change at connector lands met the template fan-in of the old nets in the start rows, and the start board had shorts — 2026-12-02 [layout/templates] (`pcb-layout-dfm.md` §1.6).
+- A net change at connector lands met the old template tracks of the old nets in the start board, and the start board had shorts — 2026-12-02 [layout/templates] (`pcb-layout-dfm.md` §1.6).
 - A rectangle courtyard at 45 degrees met a neighbour with its tips at every site. Check the tips before an angle is promised — 2026-12-01 [layout/placement] (`pcb-layout-dfm.md` §11).
 - A maker's land sat a little further out and was a little longer than the stock land. Two pads then broke the clearance rule — 2026-12-02 [layout/lands] (`pcb-layout-dfm.md` §11).
-- A larger pad joined a fill island that the island rule removed before, and the fill came back — 2026-12-02 [layout/fill] (`pcb-layout-dfm.md` §11).
+- A larger pad joined a fill island that the island removal setting of the zone removed before, and the fill came back — 2026-12-02 [layout/fill] (`pcb-layout-dfm.md` §11).
 - A test pad inside a small pour cut the pour path of a pad with no plated hole of its own — 2026-12-14 [layout/fill] (`pcb-layout-dfm.md` §11).
 - Two displays of one size with the same tail had pin 1 at opposite edges — 2026-12-02 [layout/display] (`pcb-layout-dfm.md` §11).
 - A flat tail did not fit: the tail length plus the margin to the active area was over the board width — 2026-12-02 [layout/display] (`pcb-layout-dfm.md` §11).

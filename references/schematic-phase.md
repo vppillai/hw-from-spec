@@ -272,5 +272,5 @@ Run these before the spec fixes a target or a board split. A study of §6 cites 
 - **A lower rail set point, chosen to meet an upper voltage limit, takes the same millivolts from every lower-limit
   budget.** List the lower-limit rows before you choose the value, the supply-noise allowance with them.
 - **Check a rail maximum with the load-release step added**, not only at the steady corner. Check it against each load
-  on the rail, not only against the controller. Of two stocked divider
-  values, one passed the steady corner and failed with the step *(worked example)*.
+  on the rail, not only against the controller. Of two stocked divider values, one passed the steady corner and failed
+  with the step *(worked example)*.

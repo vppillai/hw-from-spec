@@ -55,11 +55,11 @@ order. This is a patch bump: rules in existing sections, no procedure step.
 ### Added
 - `references/pcb-layout-dfm.md` §1.6: a clean end and a guarded land for a drawn route, the duplicate count, old template
   copper after a net change.
-- `references/pcb-layout-dfm.md` §1.7: the three legs of "no copper change" and a change that is local by
+- `references/pcb-layout-dfm.md` §1.7: the duplicate count of a dump, the three legs of "no copper change" and a change that is local by
   place. It also holds the item ids of a candidate, error classes across hosts and a draw with no direction. The package
   lines are the stop on a difference from the reviewed set, a zip with its own file list and a field change as text.
 - `references/pcb-layout-dfm.md` §2.1: a plated hole that becomes unplated, every alignment gate after one changed term,
-  the gauge cap, bare boards for a pin gauge, the spacer ring.
+  the gauge cap, bare boards for a pin gauge, the spacer and its screw hole play.
 - `references/pcb-layout-dfm.md` §7: the paste-only pad and the bridges of a paste ring. §10: the scope of a rotation rule.
 - `references/pcb-layout-dfm.md` §11: display tails, a part at 45 degrees, a late item on a routed board, the fill after a
   pad change. §14: the gap between two pads of one net, geometry tests.
