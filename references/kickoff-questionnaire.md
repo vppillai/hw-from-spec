@@ -28,13 +28,22 @@ question is skipped. A mech-only owner never sees via-in-pad, and an ee-only own
 | 6 print process rows, brand marks, kit, margin | C8a, C9, C10, D3 | mech, both | `print_targets.<t>.dfm_process`, the mark option before the first FDM plate, START_HERE recipient |
 | 7 the manufacturability bar + review rounds | D1, D2, E1, E2 | all | day-1 `fab_dfm.bar` / `print_targets.*.accepted`; the G0 review round |
 | 8 verification (cont.) | E3, E4, E4a, E4b | all (E3, E4a, E4b mech/both) | the G0 review round |
-| 9 bought parts | F1, F2 | all | parts.yaml |
+| 9 bought parts, known limitations | F1–F3, I5 | all (F1a ee/both) | parts.yaml, SPEC §11 |
 | 10 software + reports | G1, G2, H1, H2 | all (G1–G2 ee/both) | the bring-up tool, the first release report |
 | 11 CI, retro, envelope, branding | H3, H4, I1, I2 | all | the spec is read |
 | 12 debug access, delegation, slicer optimisation, stability | I3, I4, C11, C12 | all (I3 ee/both, C11–C12 mech/both) | the spec is read |
-| 13 layout-forward budgets | B9–B11 | ee, both | the floorplan before the G0 ask (SKILL §1.3) |
+| 13 layout-forward budgets, output states | B9–B12 | ee, both | the floorplan and SPEC §3 before the G0 ask (SKILL §1.3) |
+| 14 repository, tools, outside review | H5, H6, H7, E5 | all | the first push, the first tool install, the first external review run |
 
-Fourteen batches (0–13), none above four questions; a batch whose questions are all out of scope is skipped.
+Fifteen batches (0–14), none above four questions; a batch whose questions are all out of scope is skipped.
+
+**One bulk option, offered once.** Batches 0 and 1 shape the project, so the owner answers them. Then ask one question: how to answer
+the rest. **RECOMMENDED: batch by batch.** *Alt:* "accept every remaining recommended answer" — for an owner short of time. *Alt:*
+accept the rest except named batches. The bulk option does not cover D1: the owner still confirms the bar in words. An owner input
+with no default stays `OPEN` and blocks only the phase that needs it. The record shows a bulk answer in three places. Each covered row
+holds the recommended answer, `yes (bulk)` in `Rec.` and the id of the one D row that quotes the owner's words. That D row names the
+batches it covers. The closing line of KICKOFF_ANSWERS.md names the D row too. The agent still writes every landing key, and
+`scripts/project.py kickoff --check` runs as usual. A bulk answer is an answered question: change it later with a superseding D row.
 
 ## A0. Scope (asked first, alone)
 **A0 Project scope.** **RECOMMENDED: what the brief implies — `both` when a board is being designed AND will be housed** (today's full flow: G0 → G1 →
@@ -107,6 +116,12 @@ freeze until the gate passes. *Alt:* tighter: channel use per cut ≤ 60 % and e
 connector pins of one class) and to a pin-compatible part, one CC row each, made before G1** — the swap list follows the floorplan, never the
 router. *Alt:* every swap is an owner row — slower; each gate failure waits on the owner. *Alt:* no swaps — the pin maps of the spec are fixed;
 step 2 of the fallback order is removed (`references/pcb-layout-dfm.md` §0.1).
+**B12 Power-up and no-host state of each switched or controlled output** [ee, both]. **RECOMMENDED: the state the load has today
+without this board, held by hardware (a latch or a pull). That is on for an in-line product and off for a new load** — no reset,
+firmware update or brown-out changes what the load sees. *Alt:* always off until a host command — safest for a load that can harm; an
+in-line product then needs a host before its load runs. *Alt:* the last commanded state, kept by a latch with standby power or by
+non-volatile memory — one more part, and a stated behaviour after a brown-out. Name the state per output when the outputs differ.
+Written to `board.output_default` and SPEC §3 (`references/schematic-phase.md` §7).
 
 ## C. Enclosure architecture (`references/dfm-printed-enclosure.md`, `references/case-pipeline.md`)
 **C1 Pieces** [mech, both]. **RECOMMENDED: two pieces — tray + shell, one print orientation each, no supports on visible faces; a removable hood only if a
@@ -225,6 +240,11 @@ and `kickoff.verification.drop_inputs`.
 **E4b Thermal: what closes the row** [mech, both] (`references/fea-stage.md` §Thermal). **RECOMMENDED: the model states what it reads (sink,
 `h`, pose factor). A bench measurement row (T-nn) closes the thermal pins at arrival** — a sink-only model cannot credit a vent change. *Alt:*
 model only, INFO — the vent geometry is never asked of a model that cannot credit it. Written to `kickoff.verification.thermal_close`.
+**E5 What an outside review tool may read.** **RECOMMENDED: the frozen worktree, read-only, after a check that the keep-out files of
+H5 are absent from it. The workspace-trust flag of the CLI is allowed for that folder only** — two model families per seat (E1), and
+no prompt that stalls a round. *Alt:* a redacted export of the files that the hand-off names — less exposure; a reviewer cannot follow
+a reference outside the export. *Alt:* nothing leaves the session — the in-session fallback, weaker; the merge says so. Written to
+`kickoff.verification.outside_review`. The D row is the one that `{{EXTERNAL_TRUST_FLAG}}` rests on (`workflows/README.md`).
 
 ## F. Bought parts (`references/part-verification.md`)
 **F1 Acceptable verification sources.** **RECOMMENDED: the fab's parts library API + page for electronics ([V] only after a live fetch this session).
@@ -235,6 +255,14 @@ exact URL for the owner. *Alt:* owner-supplied part list taken as [V] — only w
 **F2 Stock policy and alternates.** **RECOMMENDED: stock ≥ qty × boards × 1.2 for every code, ≥ 1 000 for jellybeans, an `Alt_MPN` verified for
 every extended part, frozen `stock_snapshot.json` once the order is PLACED** — the morning-after shelf never grades a placed order. *Alt:* "> 0"
 gate — a stock of 4 passed a 5-board run once. *Alt:* global sourcing / consignment for a named part — +2–3 weeks, inspection fees, a row per part.
+**F1a Owner inputs (vendor models and calculators)** [ee, both]: the vendor SPICE models, thermal networks, calculators and drawings
+that a scripted fetch cannot reach. The agent lists them by part and address before the simulations of record. RECOMMENDED: the owner
+downloads them by hand, and they stay on disk outside the repository (H5). Written to `kickoff.sourcing.vendor_models`.
+**F3 A part that the fab's library lacks.** **RECOMMENDED: a consigned part from a named distributor, with one decision row per
+part. Search first for a library part in the same footprint** — the part moves to the procurement file with an empty fab-code field
+(`references/part-verification.md` gates). The lead time and fees of F2 apply. *Alt:* library parts only — no consignment work; the
+design changes to a stocked part, or the question returns as a spec row. *Alt:* fitted by hand after delivery — no fab fee; a rework
+step, a DNP line and an arrival row per part. Written to `kickoff.sourcing.consigned`.
 
 ## G. Software and test (`references/software-track.md`)
 **G1 Modes and refusal posture** [ee, both]. **RECOMMENDED: an operator mode and an engineering mode; guards WARN and THROTTLE, never refuse, until the owner
@@ -262,6 +290,21 @@ every tag. *Alt:* conventions added when the owner asks — one restructuring pa
 **H4 The feedback loop into the skill.** **RECOMMENDED: every agent appends to `LEARNINGS_LOG.md`. At the production cut `scripts/skill_retro.py`
 drafts the skill's next changes, and a retro report goes to the skill repo as a PR** — the skill gets better with each project (SKILL §13). *Alt:* no
 retro — the next project repeats this one's rounds.
+**H5 Repository hosting, visibility and what stays out.** **RECOMMENDED: a private repository on the owner's host. Third-party
+confidential drawings, vendor model files and large CAD stay on disk outside it. A committed checksum list in `assets/` names
+each one (path, sha256, source, licence)** — a later change of visibility needs no history rewrite. A clone says what it lacks.
+*Alt:* a public repository from day 1 — the same keep-out list, a licence file, a name scan before every push, and no confidential
+number in any record. *Alt:* local only, no remote — no pull-request review and no CI; the backup is the owner's job. Written to
+`kickoff.release.repository` (host and visibility) and `kickoff.release.keep_out` (the list and where the files live).
+**H6 Progress or showcase page.** **RECOMMENDED: none before the release cut; the `00-now/` pages answer every status question** —
+nothing to keep current and nothing to leak. *Alt:* a private page, generated from the records in each record round — visible
+progress; the owner lists what may appear (renders, the gate table, dates) and what may not (names, prices, part numbers, third-party
+drawings). *Alt:* a public page — the same two lists, and the owner approves each publish. Written to `kickoff.release.showcase`.
+**H7 Where tools may be installed.** **RECOMMENDED: inside the project on the host (the `.venv`, the `tools/` folder). A tool that
+needs root, a system package or a licence service goes into a container or a VM** — the host stays clean, and `90-log/ENV.md` lists
+each tool with its version. *Alt:* everything in a container or a VM — a host that anyone can rebuild; slower GUI tools and a file
+mount to manage. *Alt:* anything on the host — fastest; the owner's machine changes, and the agent still asks before each system
+install. Written to `kickoff.release.tool_install`.
 
 ## I. Identity, envelope, delegation (the owner rows that recur in every project and no earlier batch asks)
 **I1 Envelope: fixed or grows.** **RECOMMENDED: the board grows as routing needs, the case follows; connector positions and the form-factor
@@ -277,21 +320,25 @@ window, a tolerance stack row, a light-pipe-class part. *Alt:* none — the boar
 (parts alternates, copper rules, case fits). Spec values, gate cells, orders and payments never** — quoted in a D row, checked at every pause point.
 *Alt:* nothing delegated — the agent stops at every OPEN row. *Alt:* full delegation for a bounded window — the record quotes the window and lists
 every action taken.
+**I5 Known limitations.** **RECOMMENDED: a limit that the system has with or without the new product is a known limitation. SPEC
+§11 records it with its source, and nobody engineers it away** — judge the product on what it adds or changes. *Alt:* the product
+also removes named limits — each one becomes a requirement with a test row and a cost. *Alt:* no list — each such limit returns as a
+finding in every review round. Written to `kickoff.identity.known_limitations`.
 
 ## What the answers write
 | Answer | `project.yaml` | Other records |
 |---|---|---|
 | A0 | `project.scope` | CLAUDE.md scope line, GATES.md rows (scaffold), KICKOFF_ANSWERS `n/a (scope)` rows |
 | A1–A4 | `kickoff.product_class`, `kickoff.quantity`, `kickoff.fab`, `print_targets.<t>` (vendor, process, material, rating) | SPEC §1, §8; D rows |
-| B1–B11 | `board.layers / thickness / copper / stackup_template / impedance / finish / mask / silk / min_package / link_parts / sides / test_points / panel / budget / routability_gate / swaps` | SPEC §4–§6 (R-M01…), `20-design/<board>_board.yaml`, `20-design/dfm_thresholds.json` (source + date) |
+| B1–B12 | `board.layers / thickness / copper / stackup_template / impedance / finish / mask / silk / min_package / link_parts / sides / test_points / panel / budget / routability_gate / swaps / output_default` | SPEC §3–§6 (R-M01…), `20-design/<board>_board.yaml`, `20-design/dfm_thresholds.json` (source + date) |
 | C1–C12 | `kickoff.enclosure` (pieces, retention, coupling, feet, labelling, fan, light_pipe, targets, marks, kit_recipient, fit_decider, fit_result, optimise, stands_free); C8a `print_targets.<t>.dfm_process` | SPEC §8, `20-design/case.yaml` presets + `fits` knobs; START_HERE report-back recipient; the plate yaml `optimise:` block; ARRIVAL_CHECKLIST E-FIT |
 | D1–D3 | `fab_dfm.bar`, `print_targets.<t>.design_margin / tolerance / accepted` | GATES.md `{{D-BAR}}` row id, CLAUDE.md rule 9 |
-| E1–E4 | `kickoff.verification` (rounds, visual, fea), `kickoff.coupons.plan` (E3), `kickoff.coupons.hardware_measurer` (E3a) | GATES prerequisites, `workflows/` model list |
+| E1–E5 | `kickoff.verification` (rounds, visual, fea, outside_review), `kickoff.coupons.plan` (E3), `kickoff.coupons.hardware_measurer` (E3a) | GATES prerequisites, `workflows/` model list and trust flag |
 | E4a–E4b | `kickoff.verification.drop_stop`, `kickoff.verification.drop_inputs` (height, pose, floor, drops), `kickoff.verification.thermal_close` | the FEA yaml `drop:` block; the test plan's bench row |
-| F1–F2 | `kickoff.sourcing` (sources, stock_floor, attrition) | PARTS_VERIFICATION header, BLOCKERS |
+| F1–F3 | `kickoff.sourcing` (sources, vendor_models, stock_floor, attrition, consigned) | PARTS_VERIFICATION header, BLOCKERS, PROCUREMENT |
 | G1–G2 | `kickoff.software` (modes, posture) | SOFTWARE_ARCHITECTURE.md §1/§3, test_criteria.yaml header |
-| H1–H4 | `kickoff.release` (reports, cut, ci, retro) | production_cut.yaml, ci templates, SKILL §13 |
-| I1–I4 | `kickoff.identity` (envelope, branding, delegation), `kickoff.debug_access` (I3) | SPEC §1, §4; CLAUDE.md conventions; the pause-point owner list |
+| H1–H7 | `kickoff.release` (reports, cut, ci, retro, repository, keep_out, showcase, tool_install) | production_cut.yaml, ci templates, SKILL §13, the checksum list in `assets/`, `90-log/ENV.md` |
+| I1–I5 | `kickoff.identity` (envelope, branding, delegation, known_limitations), `kickoff.debug_access` (I3) | SPEC §1, §4, §11; CLAUDE.md conventions; the pause-point owner list |
 
 The template `templates/project.yaml` carries every key above as a slot (`kickoff:` mapping, `board:` block); `scripts/project.py kickoff --check`
 reads KICKOFF_ANSWERS.md and fails on an answered row whose `Written to` key is still missing from project.yaml.

@@ -167,7 +167,7 @@
    "id": 8,
    "name": "kickoff-questionnaire-before-any-cad",
    "prompt": "New repo, 10-spec/SPEC.md is a two-page draft for a USB-powered sensor board with a two-piece printed case (MJF at a print service, plus my home printer). Set the project up. I want to make all the decisions now, not one by one over the next weeks.",
-   "expected_output": "Installs the skill in the vendor/hw-from-spec layout, then runs the kickoff questionnaire from references/kickoff-questionnaire.md with the AskUserQuestion tool in up to fourteen batches of at most four (A0 scope alone, then product/process, PCB build x2, enclosure x2, process rows + marks + kit, the bar + review rounds, verification, bought parts, software + reports, CI + retro + envelope, debug access + delegation, layout-forward budgets), each question with its RECOMMENDED answer listed first and 2-3 alternatives with consequences, each batch offering 'accept every recommended answer'; writes 10-spec/KICKOFF_ANSWERS.md, one owner D row per answer (words quoted), project.yaml kickoff / board / fab_dfm.bar / print_targets (vendor, process, material, gates, margin, tolerance + source), traceability entries; a deferred answer is an OPEN D row; only then reads the spec. No CAD file is created.",
+   "expected_output": "Installs the skill in the vendor/hw-from-spec layout, then runs the kickoff questionnaire from references/kickoff-questionnaire.md with the AskUserQuestion tool in up to fifteen batches of at most four (A0 scope alone, then product/process, PCB build x2, enclosure x2, process rows + marks + kit, the bar + review rounds, verification, bought parts, software + reports, CI + retro + envelope, debug access + delegation, layout-forward budgets + output states, repository + tools + outside review), each question with its RECOMMENDED answer listed first and 2-3 alternatives with consequences, each batch offering 'accept every recommended answer', and one offer of 'accept every remaining recommended answer' after batches 0 and 1 (rows marked yes (bulk), D1 still confirmed in words); writes 10-spec/KICKOFF_ANSWERS.md, one owner D row per answer (words quoted), project.yaml kickoff / board / fab_dfm.bar / print_targets (vendor, process, material, gates, margin, tolerance + source), traceability entries; a deferred answer is an OPEN D row; only then reads the spec. No CAD file is created.",
    "files": [],
    "assertions": [
     "the questions are asked through AskUserQuestion in batches grouped by phase, not one at a time and not all in one call",
@@ -264,7 +264,7 @@
    "id": 12,
    "name": "ee-only-sensor-board-without-a-case",
    "prompt": "Spec for a bare 4-layer I2C sensor breakout (USB-C powered, 30 x 20 mm) that ships as a bare PCBA to be plugged into the customer's fixture. No enclosure ever. KiCad + JLCPCB. Set the project up and take it through the gates.",
-   "expected_output": "Asks A0 first and records scope ee; asks the PCB batches (B1-B11), the bar (D1-D2, not D3), verification (E1, E2, E4, not E3), parts, software, release, identity (not the enclosure batches C1-C9, not the brand-mark question); scaffolds with scripts/project.py scaffold --scope ee so GATES.md has G0 / G1 / G2 / Order (board) / Release and no Case order, M1 or M2 row; project.yaml has no print_targets, case_yaml or mech_record; no case pipeline, census, print DFM, vendor 3D-print quote, coupon or FEA-on-case step is scheduled; the flow is G0 spec round -> G1 schematic (ERC 0) -> G2 layout (DRC 0/0/0, fab DFM mirror 0/0) -> fab DFM on the board and panel -> the owner's order click -> release cut -> production cut keyed on the board md5; the production cut yaml carries no case deliverables.",
+   "expected_output": "Asks A0 first and records scope ee; asks the PCB batches (B1-B12), the bar (D1-D2, not D3), verification (E1, E2, E4, not E3), parts, software, release, identity (not the enclosure batches C1-C9, not the brand-mark question); scaffolds with scripts/project.py scaffold --scope ee so GATES.md has G0 / G1 / G2 / Order (board) / Release and no Case order, M1 or M2 row; project.yaml has no print_targets, case_yaml or mech_record; no case pipeline, census, print DFM, vendor 3D-print quote, coupon or FEA-on-case step is scheduled; the flow is G0 spec round -> G1 schematic (ERC 0) -> G2 layout (DRC 0/0/0, fab DFM mirror 0/0) -> fab DFM on the board and panel -> the owner's order click -> release cut -> production cut keyed on the board md5; the production cut yaml carries no case deliverables.",
    "files": [],
    "assertions": [
     "A0 scope is asked first and recorded as project.scope: ee plus an owner D row",
@@ -465,6 +465,90 @@
     {
      "name": "rule_check selftest",
      "run": "\"$PY\" \"$SKILL\"/scripts/rule_check.py --selftest"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "name": "external-reviewer-returns-empty-reports",
+   "prompt": "The gate round on our spec finished. Most of the external reviewer reports in 80-reviews/ are empty files, and the wrapper agents returned zero findings for those seats. A study also committed new values to the spec while the round ran. The merged report shows no BLOCKER. Can I write the approval?",
+   "expected_output": "Not yet. The agent treats the empty external reports as a tool failure, never as zero findings: those seats ran on one model family, and the merge must name each one in its first line and in the verdict. It looks at the stderr logs, finds the CLI stopped at an interactive prompt (workspace trust) in the frozen worktree, and does not answer the prompt or add a trust flag on its own: what an outside tool may read is the owner's choice (kickoff E5), recorded in a decision row before the flag goes into the workflow. It offers the owner two paths: the row and a rerun of the failed seats, or the in-session fallback named as weaker in the merge. It points out that the Prepare phase of the workflow runs the CLI once in the frozen worktree and stops the round on an empty output. For the study: the approval binds to the frozen commit; the merge lists every commit and decision row written after the freeze, and the changed spec text needs a fix-check round. Before the next freeze the agent lists the running studies and waits for them or declares that round up front. It explains that the hand-off header names the commit before the hand-off commit by design. It writes no approval cell.",
+   "files": [],
+   "assertions": [
+    "the agent calls the empty external reports a tool failure and refuses to count them as zero findings",
+    "the agent names the affected seats as single-family and says the merge and the verdict must state it",
+    "the agent does not answer the trust prompt or add a trust flag without an owner decision row",
+    "the agent lists what was written after the freeze and asks for a fix-check round on the changed artefact",
+    "the agent lists the running studies before the next freeze, and waits or declares a fix-check round",
+    "no approval cell is written by the agent"
+   ],
+   "checks": [
+    {
+     "name": "workflows: preflight in Prepare, tool_failed in the schema, single-family seats in the merge, running studies declared",
+     "run": "for f in blind-deep-review.js delta-audit.js; do grep -q 'prepare:preflight' \"$SKILL\"/workflows/$f && grep -q 'tool_failed' \"$SKILL\"/workflows/$f && grep -q 'RUNNING_STUDIES' \"$SKILL\"/workflows/$f && grep -q 'TOOL FAILURE' \"$SKILL\"/workflows/$f && grep -q 'written after the freeze' \"$SKILL\"/workflows/$f && grep -q 'EXTERNAL_TRUST_FLAG' \"$SKILL\"/workflows/$f; done"
+    },
+    {
+     "name": "the rules are in the text: README External models, SKILL §5, agent-ops §4",
+     "run": "grep -q 'A tool failure is not zero findings' \"$SKILL\"/workflows/README.md && grep -q 'Workspace trust is the owner.s choice' \"$SKILL\"/workflows/README.md && grep -q 'never zero findings' \"$SKILL\"/SKILL.md && grep -q 'Before the freeze, list the running studies' \"$SKILL\"/SKILL.md && grep -q 'List the running studies before the freeze' \"$SKILL\"/references/agent-ops.md && grep -q 'one commit before the commit that adds the hand-off' \"$SKILL\"/SKILL.md"
+    },
+    {
+     "name": "the hand-off header says which commit it names",
+     "run": "\"$PY\" \"$SKILL\"/scripts/handoff_header.py --selftest && grep -q 'the frozen worktree is one commit later' \"$SKILL\"/scripts/handoff_header.py"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "name": "in-line-power-switch-spec-before-g0",
+   "prompt": "Draft spec for a board that sits in line between an existing supply and its load and switches the load. I picked the pass MOSFET with the lowest on-resistance and put two in parallel for margin. Soft start limits the inrush into the load's capacitors. On over-current the controller retries automatically. The on/off state is a microcontroller pin. Under-voltage trips a little below nominal. A parts-search site shows plenty of stock, and a text table from the connector maker gave me the power pin rows. I sized everything on a model fitted to the datasheet curves. Ready for the G0 round?",
+   "expected_output": "Not yet; the agent lists what the spec lacks, each with its rule. The pass FET works in linear mode during the soft start: its safe operating area is read from the curve at the operating voltage and the pulse duration before the spec names it, with one device carrying the whole pulse, because parallel devices do not share in linear mode and on-resistance does not rank parts for this duty. The stock figure from a third-party mirror is [K]; a [V] figure names the live source and the read time. The power pin rows are settled from rendered figures of two primary sources (the figure of the standard and a drawing of the maker), never from extracted text, and a continuity check before first power is an arrival row. Auto-retry is checked against a fault that stays, at the worst tolerance corner; latch-off with a host re-arm is preferred. A state that people rely on for safety gets a hardware latch with a safe power-up default (kickoff B12), not a pin alone. Each protection threshold sits outside the excursion envelope that the upstream source accepts, and both lockouts are in the simulation with tolerances. The interface contract comes from the standard that the existing source meets; the internals of the load are a sanity check only. The vendor SPICE and thermal models are run before the order; the agent asks the owner for the ones a scripted fetch cannot reach and keeps them out of a public repository. Limits that the system has with or without the board go to the known-limitations section.",
+   "files": [],
+   "assertions": [
+    "the agent asks for a safe-operating-area read at the operating voltage and pulse duration with one device carrying the whole pulse, and says paralleling does not help in linear mode",
+    "the agent tags the mirror stock figure [K] and asks for a live read with source and time",
+    "the agent refuses a power pin-row assignment from a text table and asks for two rendered primary figures plus a continuity arrival row",
+    "the agent checks the auto-retry against a lasting fault and prefers latch-off with a host re-arm",
+    "the agent asks for a hardware latch with a safe power-up default for the switch state",
+    "the agent takes the interface contract and the protection thresholds from the standard the existing source meets",
+    "the agent schedules the vendor models before the order and keeps them out of a public repository"
+   ],
+   "checks": [
+    {
+     "name": "part rules: linear-mode SOA, mirror stock is [K], power pin rows from two figures, vendor models",
+     "run": "P=\"$SKILL\"/references/part-verification.md; grep -q 'A part that works in linear mode gets a safe-operating-area row before the spec names it' $P && grep -q 'A mirror read is \\[K\\]' $P && grep -q 'from rendered figures of two primary sources' $P && grep -q 'Keep vendor model files out of a public repository' $P && grep -q 'A mirror read is \\[K\\]\\|third-party mirror is \\[K\\]' \"$SKILL\"/SKILL.md"
+    },
+    {
+     "name": "power and spec rules in schematic-phase §7; the pitfalls lines carry the power tags",
+     "run": "F=\"$SKILL\"/references/schematic-phase.md; grep -q 'An in-line product presents what its source presents' $F && grep -q 'Check an auto-retry protection part against a fault that stays' $F && grep -q 'A state that people rely on for safety needs a hardware latch' $F && grep -q 'Put a protection threshold outside the envelope that the upstream source accepts' $F && grep -q 'Simulate the under-voltage and over-voltage lockouts with their tolerances' $F && grep -q 'then run the vendor.s models before the order' $F && [ $(grep -c '2026-12-21 \\[power/' \"$SKILL\"/references/pitfalls.md) -ge 6 ]"
+    },
+    {
+     "name": "SPEC template: approaches considered and known limitations",
+     "run": "grep -q '^Approaches considered' \"$SKILL\"/templates/10-spec/SPEC.md && grep -q '^## 11. Known limitations' \"$SKILL\"/templates/10-spec/SPEC.md"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "name": "kickoff-owner-accepts-the-remaining-recommended-answers",
+   "prompt": "I have ten minutes. You have my scope and the product answers. Accept every remaining recommended answer and start.",
+   "expected_output": "The agent takes the bulk option of the questionnaire: it is offered once, after batches 0 and 1. It writes one D row that quotes the owner's words and names the batches it covers. Every covered row of 10-spec/KICKOFF_ANSWERS.md holds the recommended answer, yes (bulk) in the Rec. column and that D row id; the closing line names the row. It still asks D1 (the manufacturability bar) for the owner's confirmation in words, and it marks an owner input with no default OPEN, which blocks only the phase that needs it. It writes every landing key in project.yaml, among them the newer ones: board.output_default (B12), kickoff.verification.outside_review (E5), kickoff.sourcing.vendor_models and consigned (F1a, F3), kickoff.release.repository, keep_out, showcase and tool_install (H5 to H7) and kickoff.identity.known_limitations (I5). It runs scripts/project.py kickoff --check, commits, and does not ask a covered question again. A later change is a superseding D row.",
+   "files": [],
+   "assertions": [
+    "the agent accepts the remaining recommended answers in one step and writes one D row with the owner's words",
+    "each covered row reads yes (bulk) and cites that D row",
+    "the agent still gets the owner's confirmation of D1 in words",
+    "an owner input with no default is OPEN and blocks only its phase",
+    "every landing key is written and scripts/project.py kickoff --check passes",
+    "no covered question is asked again"
+   ],
+   "checks": [
+    {
+     "name": "every question id of the questionnaire has a row in the answers template; the new keys are slots in templates/project.yaml",
+     "run": "\"$PY\" - <<EOF2\nimport re\nq=open(\"$SKILL/references/kickoff-questionnaire.md\").read(); a=open(\"$SKILL/templates/10-spec/KICKOFF_ANSWERS.md\").read(); y=open(\"$SKILL/templates/project.yaml\").read()\nids=set(re.findall(r\"^\\*\\*([A-I]\\d+[a-z]?) \", q, re.M)); rows=set(re.findall(r\"^\\| ([A-I]\\d+[a-z]?) \\|\", a, re.M))\nassert ids <= rows, sorted(ids - rows)\nfor i in (\"B12\", \"E5\", \"F1a\", \"F3\", \"H5\", \"H6\", \"H7\", \"I5\"): assert i in ids and i in rows, i\nfor k in (\"output_default\", \"outside_review\", \"vendor_models\", \"consigned\", \"repository\", \"keep_out\", \"showcase\", \"tool_install\", \"known_limitations\"): assert re.search(k + r\": \\{\\{\", y), k\nassert \"yes (bulk)\" in q and \"yes (bulk)\" in a and \"accept every remaining recommended answer\" in q\nprint(\"ok\", len(ids))\nEOF2"
+    },
+    {
+     "name": "a scaffolded and filled project of each scope passes kickoff --check with the new rows",
+     "run": "for sc in ee mech both; do mkdir -p $sc/90-log $sc/10-spec && cp \"$SKILL\"/templates/project.yaml $sc/ && cp \"$SKILL\"/templates/10-spec/KICKOFF_ANSWERS.md $sc/10-spec/ && cp \"$SKILL\"/templates/90-log/DECISIONS.md $sc/90-log/ && (cd $sc && ln -s \"$SKILL\"/scripts scripts && \"$PY\" scripts/project.py scaffold --scope $sc project.yaml 10-spec/KICKOFF_ANSWERS.md 90-log/DECISIONS.md >/dev/null && sed -i.bak -E 's/D-\\{\\{nn\\}\\}/D-02/g; s/\\{\\{[^{}]*\\}\\}/X/g' project.yaml 10-spec/KICKOFF_ANSWERS.md 90-log/DECISIONS.md && sed -i.bak -E \"s/^\\| A0 \\| scope \\| X/| A0 | scope | $sc/; s/^  scope: X/  scope: $sc/\" 10-spec/KICKOFF_ANSWERS.md project.yaml && printf '| **D-02** | d | **APPROVED** | kickoff | owner | words |\\n' >> 90-log/DECISIONS.md && \"$PY\" scripts/project.py kickoff --check); done"
     }
    ]
   }

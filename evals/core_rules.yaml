@@ -832,3 +832,29 @@ public-export:
   - allow the key by a regex on its line
   - Allow the public repository address on its own line
   - The configure step can also enable it
+review-tooling:
+- file: workflows/README.md
+  section: '## External models'
+  must:
+  - An empty output or a non-zero exit stops the round before any seat runs.
+  - Never answer the prompt for the owner.
+  - The workflow counts that seat as single-family.
+- file: SKILL.md
+  must:
+  - An empty external report is a tool failure, never zero findings.
+  - Before the freeze, list the running studies that can change the artefact of record.
+part-selection:
+- file: references/part-verification.md
+  section: '## Every part fact, read live'
+  must:
+  - A part that works in linear mode gets a safe-operating-area row before the spec names it.
+  - Parallel devices do not share current in linear mode, so the row holds for one device that carries the whole pulse.
+  - A mirror read is [K].
+  - Never settle it from extracted text or from memory, because a swapped power row shorts the supply.
+- file: references/schematic-phase.md
+  section: '## 7. '
+  must:
+  - State that contract as the requirement.
+  - Prefer latch-off with a re-arm from the host.
+  - A switch state held only by a microcontroller pin is lost on a reset, a firmware update and a brown-out.
+  - A threshold inside that envelope trips the new board where the system ran before.

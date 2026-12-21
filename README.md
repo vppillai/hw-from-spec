@@ -4,7 +4,7 @@ A Claude Code skill that takes a board, an enclosure, or both from a written spe
 It brings owner-gated phases, generated-only artefacts, a zero-warning manufacturability bar, blind reviews with
 a record-reading verifier, and a retro that folds every project's learnings back into the skill.
 
-`version 0.14.1` · MIT · `SKILL.md` is the procedure. Everything else is reference, template or tool.
+`version 0.15.0` · MIT · `SKILL.md` is the procedure. Everything else is reference, template or tool.
 What changed per version: `CHANGELOG.md` (its first section is the current state).
 
 ## Quick start
@@ -161,8 +161,8 @@ commands take the host pool, so the fast path cannot silently stand in for a rel
 
 Before the spec is read, the agent asks the scope (A0). Then it asks every decision class that scope needs:
 product, PCB build, layout-forward budgets, enclosure architecture, the manufacturability bar, verification, bought parts,
-software, release, identity, slicer optimisation. It asks in up to fourteen `AskUserQuestion` batches of at
-most four. Each question has a marked RECOMMENDED answer and the alternatives' consequences. Answers
+software, release, the repository and its tools, identity, slicer optimisation. It asks in up to fifteen `AskUserQuestion` batches of at
+most four. After the first two batches the owner may accept every remaining recommended answer at once. Each question has a marked RECOMMENDED answer and the alternatives' consequences. Answers
 become owner rows in `DECISIONS.md`, values in `project.yaml` (`project.py kickoff --check` proves they
 landed) and `10-spec/KICKOFF_ANSWERS.md`. Detail: `references/kickoff-questionnaire.md`, `SKILL.md` §0.1.
 

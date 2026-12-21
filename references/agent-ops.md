@@ -10,6 +10,10 @@
   finding ids. "The next free number" collided three times in one day *(worked example)*. Each merge then renumbered the rows and every
   reference to them, file by file. A range works the way a refdes block per sheet works.
 - Give each agent a scratch folder named for it. The session scratch area is shared, and another agent overwrote a helper with a generic name.
+- **A fan-out on one document works with a hand-off file between the owners.** Each agent owns disjoint files and writes one
+  hand-off file that the others copy from. One agent owned the spec text and another owned the simulation values, with a
+  values-of-record file between them *(worked example)*. Nobody edits a value in a copy. A new value goes into the hand-off file
+  first, and each copy follows it.
 
 ### 1.1 Worker briefs
 A vague brief costs a rework round. Brief every worker from `templates/AGENT_BRIEFS.md`.
@@ -142,6 +146,12 @@ A vague brief costs a rework round. Brief every worker from `templates/AGENT_BRI
   dispositions and the errata. Only the verifier gets the annex (SKILL.md §5 steps 3 and 4).
 - Reviewers never read other reviewers' output nor the author's reasoning (name the forbidden file patterns explicitly in the prompt).
 - Keep the tree frozen for the whole review. If a decision lands during the review, give the reviewer the commit id, not the work tree.
+- **List the running studies before the freeze.** A study that lands during the round changes the artefact of record, and the
+  approval would bind to text that the round did not read. Wait for each such study, or declare a fix-check round for it up
+  front. The merge lists every commit and every decision row written after the freeze.
+- **The hand-off header names the commit before the hand-off commit.** `scripts/handoff_header.py` reads HEAD when it runs, and
+  the commit that adds the hand-off comes after. The frozen worktree is one commit later than the header says. The merge states
+  both commits, and `git diff --name-only` between them lists the hand-off files only.
 - A blind reviewer does not hold the order history. Check each finding against the measured records before the fix. Then check the date
   of the record. The newest measurement rules, and a reading from an old order can be wrong today.
 - A reviewer who reads raw files does not see a rule that lives in a script. State such a rule in the record, beside each value it changes.
@@ -152,7 +162,7 @@ A vague brief costs a rework round. Brief every worker from `templates/AGENT_BRI
   and plan modes are read-only. `-p` alone has shell access, so never use it for reviews. Keep the prompt ≤ ~30 kB (observed CLI limit, unversioned).
   Name the files in the prompt; the model reads them. The packet ceiling is ≈ 440 kB (observed: the CLI returns 0 bytes above it). Rotate the vendors
   between seats. An EMPTY report is a failure. Retry once with the fallback model and note the substitution. If the retry also fails, write the failure
-  into the report and return zero findings. macOS has no `timeout`. Run in the background and wait on the completion notification or the `^EXIT` line (§5).
+  into the report and report a tool failure, never zero findings. macOS has no `timeout`. Run in the background and wait on the completion notification or the `^EXIT` line (§5).
 - **Pairing that worked for a print kit (2026-09-30):** a **technician persona on the kit folders AS RECEIVED** in parallel with an **FDM DFM persona
   measuring the meshes**. The technician has no repo and no git. It unzips the 3MFs and measures the STLs. Its task: "print the fit-check set and tell
   the engineer whether it fits". The DFM persona measures orientation, overhang angles, seat datums, and slicer keys from the embedded config, not the
@@ -198,6 +208,11 @@ A vague brief costs a rework round. Brief every worker from `templates/AGENT_BRI
 - External reviewers can grade on another scale (High / Medium / Low). State the mapping to BLOCKER / MAJOR / MINOR before you count
   findings across rounds. A fix-check repeats old ids as closure rows. Count only the rows that are not in a closure state.
 - **List an external CLI's models before a run.** The model names change. A retired model name gives an empty report.
+- **Run the external CLI once in the frozen worktree before the round.** A CLI can stop at a workspace-trust prompt in a new
+  folder and write nothing. The Prepare phase of each workflow runs a one-word prompt and stops the round on an empty output.
+  The trust flag is the owner's choice: the owner decides what an outside tool may read (kickoff E5), in a decision row.
+- **An empty external report on a seat is a tool failure, not zero findings.** The seat then ran on one model family. The merge
+  names each such seat in its first line and in the verdict. The owner decides whether to rerun them (`workflows/README.md`).
 - **Split a large upload for a web reviewer.** A browser reviewer can refuse or truncate a large file set. Send the package in parts.
   When a run fails, retry on a smaller set, and record the split in the merge. Split by discipline, so each part carries its own
   checklist. Redact the package first: no licensed model, no confidential file, no private name.
@@ -472,6 +487,11 @@ A licensed solver on a shared cluster belongs to other people's work. Your job r
 - A batch script that runs tests takes stdin from `/dev/null`. A selftest that calls `input()` on an open pipe that never closes
   waits for ever at 0 % CPU. A selftest calls `input()` only when stdin is a terminal. The `record-round` target of
   `templates/ci/Makefile` and the command runner of `scripts/traceability.py` both close stdin.
+- A pipe returns the status of its last command. In `cmd | tail -5 && next`, `next` runs after `cmd` fails. Start every record
+  and gate chain with `set -o pipefail`, or read `${PIPESTATUS[0]}` as `scripts/adopt_gates.sh` does.
+- The read-only guard of `scripts/adopt_gates.sh` and `scripts/iteration_gate.sh` compares the tree before and after the gates.
+  It cannot tell a gate's write from the edit of a parallel agent, and it then reports that the gates wrote to the tree. Run the
+  standard and release tiers when no agent writes files, or in a frozen worktree. The inner tier has the same guard.
 
 ## 6. Reporting
 - Every report, record and README follows `references/writing-style.md`: lead with the result, second person, active voice, present tense,
