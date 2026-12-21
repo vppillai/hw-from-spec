@@ -334,9 +334,9 @@ exit* is a scripted track from a pad to a via.
   tap stays as a tip. Remove the old end piece from the start board, then read the free ends. Put a no-via area round
   each end land. The router otherwise puts a via beside a pad of its own net.
 - **Count the duplicate tracks after each drawn route.** The router can draw the last piece into a pad a second time. A
-  corner of 0 degrees in a look check is a duplicate track.
-- **A net change at connector lands needs start rows without the template fan-in of the old nets.** With those pieces,
-  the start board has shorts.
+  corner of 0 degrees between two track pieces is a duplicate track. §1.7 counts the duplicates of a board dump.
+- **After a net change at connector lands, take the old template copper out of the start board.** A connector template
+  can draw short tracks from the lands, with net names. With the old pieces, the start board has shorts.
 - **Judge every clean-up by the DRC of the whole board.** A track that the DRC lists as dangling can be the only joint of
   a net. Remove in batches. Put back what opens a net.
 - **Stop by rule.** Set the round limit before the first round. At the limit, return to the gate of §0.8 with the counts.
@@ -352,10 +352,12 @@ another order at each save. SKILL.md §2 asks for a content signature. This sect
   with no direction, and compare ends within a stated tolerance. A line diff of two board files fails after one small copper
   change: the fill points shift, and the diff reads thousands of lines.
 - **Count the duplicates in each dump.** A diff of two sets does not show an item that is there twice.
-- **Give the proof of "no copper change" three legs.** One: the item diff reads 0 pads, tracks, vias, zones and fill
-  pieces. Two: the net diff is empty, with an empty allow list. Three: the Gerber compare runs file by file. A DRC count
-  alone is no proof, because a capped class hides rows (§14).
-- **Prove by place that a change is local.** One via that takes another net changes every copper Gerber file. List the
+- **Give the proof of "no copper change" three legs.** One: the item diff reads 0 changed pads, tracks, vias, zones and
+  fill pieces. Compare the fill pieces as the fill bullet below says, because a fill can differ between equal runs. Two:
+  the net diff is empty, and no net is excused. Three: the Gerber compare reads equal, object for object, in each file.
+  A DRC count alone is no proof, because a capped class hides rows (§14).
+- **Prove by place that a change is local.** One via that takes another net can change the fill on each copper layer that
+  it crosses. List the
   fill pieces and the Gerber objects that differ, with the place of each. A count of changed files does not show where.
 - **Compare zone fills by area and symmetric difference.** A fill can differ at one corner between two runs of equal
   inputs. A change of an item that is not copper can also move the fill. Run the chain twice before you blame a change.
@@ -363,10 +365,10 @@ another order at each save. SKILL.md §2 asks for a content signature. This sect
   list stops the freeze until its cause is known.
 - **Build both sides of a comparison from one generator commit, on one host.** A build from an older commit, or on another
   host, differs for reasons that the change did not cause. Name one build host of record.
-- **Give a candidate the id seed of the board that it changes.** One generator made the item ids from the variant name.
+- **Give a candidate the same item ids as the board that it changes.** One generator made the item ids from the variant name.
   A new name alone moved zone fills by a tiny area *(worked example)*.
 - **Compare the DRC error classes across hosts, not the warning rows.** A library check can give other warning rows on
-  another host. Prove the board with a file diff.
+  another host. Prove the board with an item diff.
 - **Compare two Gerber sets as objects.** The export numbers the apertures by first use and writes the items in a changing
   order. Put each aperture definition in place of its number, and compare the draws as a set. Keep the draw order across a
   polarity change. The md5 of the zip changes at each build. A package step that changes only the placement files keeps the old zip.
@@ -381,7 +383,9 @@ another order at each save. SKILL.md §2 asks for a content signature. This sect
   lines only. Where the placement file reads the DNP flag of the board, a stale flag drops a fitted part.
 - **Change a field on a frozen board as text.** A script writes the property lines of the board file, with no CAD run
   and no zone fill. A line diff then proves every other line. Keep the Gerber zip. A fresh chain run, or a run on
-  another CPU architecture, can move fill points with no copper change.
+  another CPU architecture, can move fill points with no copper change. This holds for a field that no fabrication
+  layer shows. For a shown field, export again and run the Gerber compare. Build the BOM and the placement file again
+  when they read the field.
 - **Tie each package to its board.** Write the content signature of the board beside each upload zip. A zip in a build folder has no tie to a
   commit.
 - **Give each run its own build folder and variant name.** Two runs that share a folder overwrite each other.
@@ -420,16 +424,17 @@ another order at each save. SKILL.md §2 asks for a content signature. This sect
   rests on a written fab statement stays open until the statement arrives (`references/vendor-review.md` §7).
 - Put each term of an angular budget on its own lever: peg play over the peg span, pin play over the tooling-pin span.
 - A hole that changes from plated to unplated takes another tolerance band. The nominal size of the unplated hole can
-  equal the largest plated hole. Run the alignment sums with the band of the unplated hole first.
-- One changed term can fail more gates than the decision row names. Run the whole self-check with the changed value
-  before the owner sees the options.
+  equal the largest plated hole. The whole band of the unplated hole then adds peg play over the old worst case. Run the
+  alignment sums with the band of the unplated hole first.
+- One changed term can fail more gates than the decision row names. Run every alignment gate of this section with the
+  changed value before the owner sees the options.
 - A no-go gauge caps the hole at the gauge size plus the pin tolerance, not at the nominal hole. Run each gate at that
   cap before you name a gauge size. A gauge that grades and does not reject needs two sets of sums. State the sums at
   the gauge cap and at the top of the vendor band.
 - A pin gauge needs an empty hole. A connector boss fills a peg hole after assembly. Ask for bare boards of the same lot
   in the order, and name the guard for the case with none.
-- A spacer ring follows the screw on the board that it is not soldered to. Measure the copper of other nets round that
-  pad only. The soldered side does not move.
+- A spacer soldered to one board meets the other board through a screw with hole play. On that other board, check the
+  copper of other nets within the ring radius plus the hole play. The soldered side does not move.
 - Count a pin map by position per row, not by pins. One map held the right pin count and still left a power block short of pairs.
 - A connector on the bottom face mirrors x in the top view. Check in the generator that pin 1 lands on the side of its nets.
 
@@ -514,8 +519,8 @@ Copy the fab's table into `20-design/dfm_thresholds.json` (source URL + date) an
 - **Paste** **[convention]**: paste = pad by default. Reduce paste (−10…−30 %) on large thermal pads. On QFN centre pads, windowpane the paste
   into 4–9 apertures at ≤ 50–70 % coverage **[physics]**, or the part floats / voids. No paste on NPTH annuli or test pads. Export the paste
   layer on both sides for a two-sided assembly.
-- **A paste opening that is narrower than its land in one axis needs a paste-only pad** **[convention]**. The paste margin
-  of a pad shrinks both axes. Take the land off the paste layer. Add a pad with no number on the paste layer.
+- **In a CAD with one paste margin per pad, a paste opening that is narrower than its land in one axis needs a
+  paste-only pad** **[convention]**. The one margin shrinks both axes. Take the land off the paste layer. Add a pad with no number on the paste layer.
 - **A closed paste ring leaves the stencil centre with no support** **[physics]**. Add bridges to the ring. Calculate the
   paste area with the bridges, and put the bridges in the order note.
 - **Stencil thickness** is the fab's choice for its own assembly (JLC prices one stencil per side). State it only when the design needs it
@@ -580,7 +585,7 @@ Defaults the questionnaire proposes:
   board with that part on that footprint, and an older package then builds another placement file. Say so in the record.
   A rule of one variant keeps the older packages equal. A rule can also match a stock footprint name. Search each rule
   file for the name before a footprint moves to another library. Read the shared rules file again before you add a
-  rule, and guard the result in your own build.
+  rule. Then make your package build stop when a placement row and the assembly notes disagree.
 - **Write the placement file in the frame of the Gerber set** **[checker]**. A gate compares each placement file with the pad
   flashes of its Gerber set, in every package build. One panel file used another origin and stood off by a fixed offset
   *(worked example)*. Never accept the fab's auto-align on a panel. It can match the wrong board period.
@@ -629,8 +634,9 @@ Defaults the questionnaire proposes:
     drawing before a display change. The pin order at the connector is then reversed.
   - A meter finds the pin 1 edge of an unpowered tail when the ground pins are not symmetric. Put that check in the
     build notes of each display change.
-  - Add the tail length to the margin from the active area to the tail edge. Compare the sum with the board width
-    before the connector site freezes.
+  - Where a display tail lies flat on the board and reaches a connector on the same board, add two lengths. Add the
+    tail length to the margin from the active area to the tail edge. Compare the sum with the board width before the
+    connector site freezes.
   - Read where each dimension line ends before you use the number. A vector drawing gives the line ends as numbers. Check
     the scale on three printed dimensions.
   - Read the height of each part under a flex tail or a mating board from a datasheet read of this session. The free
@@ -639,16 +645,16 @@ Defaults the questionnaire proposes:
     a part cannot make a small move on a routed board.
   - Before any build, check a move against the courtyards of the neighbours. Check it against the copper of the nets that stay.
   - Check a part that is not at a quarter turn with its true polygons. The bounding box of a turned pad or courtyard
-    is far larger than the shape. A rectangle at 45 degrees is as long from tip to tip as the sum of its sides divided
-    by 1.41. Check the tips against the neighbours and the board outline before you promise an angle.
-- **A late item on a routed board** **[method]**: add a late test pad or a changed land pattern in the finish step, after
-  the route steps, with a scripted stub. The locked router session then sees the old board, and each old track stays
-  equal. A changed land pattern moves pad centres, and a maker's land can be longer than the stock land. Run the DRC on
+    is far larger than the shape. A rectangle at 45 degrees spans (long side + short side) / 1.41 along each board
+    axis. Check the tips against the neighbours and the board outline before you promise an angle.
+- **A late item on a routed board** **[method]**: add a late test pad or a changed land pattern in the last build step,
+  after the route steps, with a scripted stub. The router session of record then sees the old board, and each old track
+  stays equal. A changed land pattern moves pad centres, and a maker's land can be longer than the stock land. Run the DRC on
   the changed lands before you promise that no copper moves. Check that each track end is still inside its pad.
-- **Read the fill after a pad grows or a pad is added** **[checker]**. A larger pad can join a fill island that the island
-  rule removed before. Compare the fill pieces by area and box. A small no-fill rule area removes the island and moves
+- **Read the fill after a pad grows or a pad is added** **[checker]**. A larger pad can join a fill island that the
+  island removal setting of the zone removed before. Compare the fill pieces by area and box. A small no-fill rule area removes the island and moves
   no old outline. A test pad inside a small pour can cut the pour path to another pad. Read the open count after each
-  site. Keep an added pad one clearance and one strip inside the pour edge.
+  site. Keep an added pad one clearance and one minimum fill width inside the pour edge.
 
 ## 12. Creepage and clearance for the voltage class **[physics + owner choice]**
 Below 60 V DC / 30 V AC (SELV) the fab minimum spacing governs. Above it, the spec names the standard (IEC 60664-1 / IPC-2221 tables: pollution
@@ -689,7 +695,8 @@ reviewer can read); an isolated section (USB isolator, mains) gets a keep-out zo
   track and plated hole of any net.
 - **Test geometry, not end points** **[checker]**. A window list that tests end points misses a long track that crosses
   the window. Test each track against the box as a segment. A cut test by path length passes a point just beside a
-  long track. Test the distance from the point to the segment.
+  long track. The extra length grows with the square of the offset, so a small offset hides under the tolerance. Test
+  the distance from the point to the segment.
 
 ## 15. Route-quality classes **[convention + owner choice]**
 Per net: routed / direct (MST over pads) meander ratio, segments, vias, layer changes, min/max width vs class, stubs, acute corners, layers used.

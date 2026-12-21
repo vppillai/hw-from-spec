@@ -209,10 +209,10 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A `--check` run wrote the export folder again, and three files took a changed date. A package hash then no longer held. A check writes nothing — 2026-12-02 [process/gates].
 - An accepted shortfall is a named exception in the source, with its limit and a maximum. The generator stops when the exception is stale — 2026-12-14 [process/gates].
 - A record gate stopped a test point site long before the DRC. Run the record checks on each site before the long chain — 2026-12-14 [process/gates].
-- A current-limit resistor moved to the supply side of a PWM load with a capacitor behind it. The peak current became the mean divided by the duty — 2026-12-02 [schematic/power] (`schematic-phase.md` §7).
+- A current-limit resistor moved to the supply side of a PWM load with a capacitor behind it. The resistor then limited only the mean current, and the peak was at least the mean divided by the duty — 2026-12-02 [schematic/power] (`schematic-phase.md` §7).
 - A series resistor in a higher feed was to protect a lower rail from a solder bridge. Its regulator cannot sink current, so the rail rises at a light load — 2026-12-02 [schematic/power] (`schematic-phase.md` §7).
 - A rough figure gave a small resistor the whole temperature drift of its string. Its share was under 3 % of the resistance — 2026-12-14 [schematic/power] (`schematic-phase.md` §7).
-- A lower rail set point for a high-side limit halved a supply-noise allowance on the low side — 2026-12-14 [schematic/power] (`schematic-phase.md` §7).
+- A lower rail set point, chosen to meet an upper voltage limit, halved a supply-noise allowance at the lower limit — 2026-12-14 [schematic/power] (`schematic-phase.md` §7).
 - Of two stocked divider values, one passed the steady corner of a rail maximum and failed with the load-release step — 2026-12-14 [schematic/power] (`schematic-phase.md` §7).
 
 ## agents / git
@@ -301,9 +301,9 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A result cache of 20 GB held under 1 GB of results; the rest was its inputs. Measure a cache by file type — 2026-11-25 [agents/disk] (`agent-ops.md` §8).
 - A job with "done" in its log and no result code file had ended well: the runner wrote the file minutes later. Prove the end from the output before a rerun — 2026-11-25 [agents/jobs].
 - `git checkout -- <file>` on a shared file dropped the open lines of each other agent. Remove your own lines with an edit — 2026-12-02 [agents/git] (`agent-ops.md` §2).
-- A commit by path took the open hunk of another agent in the same file. Stage one hunk with `git apply --cached`, and commit the index — 2026-12-02 [agents/git] (`agent-ops.md` §2).
+- A commit by path took the open hunk of another agent in the same file. Stage one hunk with `git apply --cached`, and commit with no pathspec — 2026-12-02 [agents/git] (`agent-ops.md` §2).
 - Two rows of other agents took the next two decision numbers during one chain run. Read the tail of the log when you write the id — 2026-12-02 [agents/records] (`agent-ops.md` §3).
-- A method file named a remote host, and an agent read that as a permission. Ask the owner before the first file goes to a host — 2026-12-14 [agents/hosts] (`agent-ops.md` §5.2).
+- A how-to document named a remote host, and an agent read that as a permission. Ask the owner before the first file goes to a host — 2026-12-14 [agents/hosts] (`agent-ops.md` §5.2).
 - A model gateway cut a review call after about ten minutes with no byte. Lower the reasoning effort, or shorten the prompt — 2026-12-14 [agents/review] (`agent-ops.md` §4).
 - A reviewer of another model family guessed a pin polarity, because its package lacked the datasheet note — 2026-12-14 [agents/review] (`agent-ops.md` §4).
 - A review planned a fix for a part that stood only in a frozen copy of a BOM. Find the part in the netlist and on the board first — 2026-12-02 [review/records] (`agent-ops.md` §4).
@@ -678,7 +678,7 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A consigned part carried a fab code with stock 0. The code moved it back into the fab's BOM. Leave the field empty — 2026-11-30 [sourcing/consigned] (`part-verification.md` gates).
 - A distributor datasheet link was an image catalogue with no text layer. A contact sheet of thumbnails finds the rating page — 2026-11-27 [sourcing/datasheet].
 - One code read stock, zero, zero and stock again at the fab in one day. Read a line twice before a part change on a zero — 2026-12-01 [sourcing/stock] (`part-verification.md`).
-- The stock of a single-maker IC fell to half of the run need in two days. Keep a verified second source in the same footprint — 2026-12-16 [sourcing/stock] (`part-verification.md`).
+- The stock of a single-maker IC fell to half of the run need in two days. Keep a verified alternate order code in the same footprint — 2026-12-16 [sourcing/stock] (`part-verification.md`).
 - An automotive order code stood in the datasheet of a sibling device, not in the sheet of its name — 2026-12-16 [sourcing/datasheet] (`part-verification.md`).
 - A maker's sheet held two drawings for one package code — 2026-12-02 [sourcing/datasheet] (`part-verification.md`).
 - A datasheet revision added one warning line on unpowered bus pins. Read the revision table first — 2026-12-02 [sourcing/datasheet] (`part-verification.md`).
@@ -884,7 +884,7 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - An isolation read between two supply nets was far from open: each net had a divider to ground — 2026-12-02 [software/bench] (`software-track.md` §18).
 - An in-circuit read of a feedback string gave under a third of its value. Calculate each reading with a nodal solve — 2026-12-02 [software/bench] (`software-track.md` §18).
 - A first-power reading held only with the trim DAC written. A blank DAC gave another rail voltage — 2026-12-14 [software/bench] (`software-track.md` §18).
-- A bench supply level stood near the start level of one part on the rail, and the pass window came from the design band — 2026-12-02 [software/bench] (`software-track.md` §18).
+- A bench supply level stood near the start-up threshold of one part on the rail, and the pass window came from the design band — 2026-12-02 [software/bench] (`software-track.md` §18).
 
 ## documentation
 - Every mention of a retired string across live docs after a design change: grep, not memory; logs and reviews keep stale words on purpose.

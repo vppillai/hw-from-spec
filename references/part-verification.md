@@ -34,12 +34,13 @@ The rule covers every fact a design or a study takes from a part, not only the f
 - Stock can move between the warehouses of a fab and its distributor inside one day. One code read zero and then tens
   of pieces on the same day *(worked example)*. Read a line twice, some minutes apart, before you decide a part change on a zero.
 - An order package takes its own live read. A read of the same day by an earlier pass is not enough.
-- Keep a [V] second source in the same footprint for each single-maker IC. Read both codes on the order day. One stock
-  dropped under the run need in two days *(worked example)*.
+- For each IC with one maker, keep a [V] alternate order code in `Alt_MPN`, where one exists. The alternate is another
+  grade or packing, or a pin-compatible part, in the same footprint. Where none exists, write that in the row; the
+  stock-trend gate applies. Read both codes on the order day. One stock dropped under the run need in two days
+  *(worked example)*.
 - A part that is "already on the BOM" fits only when its package matches the land on the board. Read the footprint before
   a decision row names the part.
-- A typical curve gives no limit. State the load point that a figure from a curve uses. Check a rail maximum against
-  each load on the rail, not only against the controller.
+- A typical curve gives no limit. State the load point that a figure from a curve uses.
 
 ## Tags
 | Tag | Meaning | Allowed on a fitted part? |
@@ -106,9 +107,10 @@ for heights. Values read from curves are marked "not in datasheet text" with the
   *(worked example)*.
 - **Find the order code in the device table of the sheet before a compare.** An order code with a grade suffix can belong
   to the datasheet of a sibling device, not to the sheet that its name suggests.
-- **One package code can have two drawings in one sheet.** Read each package page. Check that the land of one drawing makes
-  no short with a part of the other. A second source with the same case code can have another size tolerance class. The
-  maker's land table has one row for each class. Read the row of the class of the part, and measure the footprint against it.
+- **One package code can have two drawings in one sheet.** Read each package page. Check that the land of one drawing
+  does not touch a lead or an exposed pad of the part of the other drawing.
+- **A second source with the same case code can have another size tolerance class.** The maker's land table has one row
+  for each class. Read the row of the class of the part, and measure the footprint against it.
 
 ## Bought hardware (feet, screws, inserts, labels) — where a live read is possible
 Rule 1 applies to every purchased item, not only fab codes — and for hardware the usual pages are closed to an agent: **McMaster-Carr answers every

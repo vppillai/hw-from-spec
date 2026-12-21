@@ -478,13 +478,14 @@ measurement:
   - Calculate each expected bench reading from the netlist, with a nodal solve.
   - An isolation read between two supply nets is not open when each net has a divider to ground.
   - An in-circuit read across one part of a divider is low, because the meter also sees the path through ground.
-  - Write the expected value, with a stop value under it.
+  - Write the expected value and a stop value beside it.
   - A first-power step names the state of each programmable part.
-  - A blank trim DAC gives another rail voltage than a written one.
+  - A blank trim DAC gives a different rail voltage from a written one.
   - Give the reading for each state.
   - Say which rail stays off until the trim is written.
-  - A bench step under the normal supply needs two checks.
-  - Compare the supply with the highest start level of each part on the rail.
+  - A bench step at a supply below the normal level needs two checks.
+  - Compare the supply with the highest start-up threshold of each part on the rail.
+  - The start-up threshold is the rising under-voltage lockout threshold.
   - Take the pass window from the tolerance corners, not from the design band.
   never:
   - about 1.6 V means 3 A

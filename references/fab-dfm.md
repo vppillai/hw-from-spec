@@ -37,6 +37,7 @@ Build the mirror before the first quote and make it part of the adopt rule.
 8. **Run a control with every candidate.** Upload the board of record and the candidate to the fab's checker on the same day. Diff the
    two results by check class. The checker and its list limits change between days. A count against an old run mixes two causes. The
    checker can print an object as its aperture, with no coordinates. Match such a row by layer, size and value on the board dump.
+   The checker names a feature by its size. A round of one size can be a via land, not a mask opening.
 
 ## 3. Silk rules that the mirror needs
 - No via/PTH hole under a silk TEXT cell (via keep-out from the text bbox at route time); clipping silk at holes is for hairlines only — it mutilated
