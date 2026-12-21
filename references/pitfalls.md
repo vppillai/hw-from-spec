@@ -205,6 +205,15 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A reviewer finding was called wrong by an old order record. The preview of the new order showed that the reviewer was right. The newest measurement rules — 2026-11-30 [review/records] (`agent-ops.md` §4).
 - A part change left the old part in the spec, a ratings row, two model inputs and a thermal study. Search the old MPN in the commit of the change — 2026-11-27 [records/parts] (`part-verification.md` gates).
 - The owner asked to converge. One decision row listed the cuts, the accepted risks with a bench check each, and what was not cut — 2026-11-30 [process/freeze] (SKILL.md §1.4).
+- A record asked for a larger pad for months, and the generator never read that key. A value that no generator reads is not built — 2026-12-02 [process/generators].
+- A `--check` run wrote the export folder again, and three files took a changed date. A package hash then no longer held. A check writes nothing — 2026-12-02 [process/gates].
+- An accepted shortfall is a named exception in the source, with its limit and a maximum. The generator stops when the exception is stale — 2026-12-14 [process/gates].
+- A record gate stopped a test point site long before the DRC. Run the record checks on each site before the long chain — 2026-12-14 [process/gates].
+- A current-limit resistor moved to the supply side of a PWM load with a capacitor behind it. The resistor then limited only the mean current, and the peak was at least the mean divided by the duty — 2026-12-02 [schematic/power] (`schematic-phase.md` §7).
+- A series resistor in a higher feed was to protect a lower rail from a solder bridge. Its regulator cannot sink current, so the rail rises at a light load — 2026-12-02 [schematic/power] (`schematic-phase.md` §7).
+- A rough figure gave a small resistor the whole temperature drift of its string. Its share was under 3 % of the resistance — 2026-12-14 [schematic/power] (`schematic-phase.md` §7).
+- A lower rail set point, chosen to meet an upper voltage limit, halved a supply-noise allowance at the lower limit — 2026-12-14 [schematic/power] (`schematic-phase.md` §7).
+- Of two stocked divider values, one passed the steady corner of a rail maximum and failed with the load-release step — 2026-12-14 [schematic/power] (`schematic-phase.md` §7).
 
 ## agents / git
 - Agents die when the machine sleeps or on API 500s; resume by message with the MEASURED state; heartbeat monitors ~25 min; time-box every long task; parallel router JVMs SIGTERM each other — STATUS 09-18…21.
@@ -291,6 +300,13 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A takeover found a clean `git status` beside a live build in the ignored folder. Look at the processes and the newest build files first — 2026-11-28 [agents/takeover] (`agent-ops.md` §5.3).
 - A result cache of 20 GB held under 1 GB of results; the rest was its inputs. Measure a cache by file type — 2026-11-25 [agents/disk] (`agent-ops.md` §8).
 - A job with "done" in its log and no result code file had ended well: the runner wrote the file minutes later. Prove the end from the output before a rerun — 2026-11-25 [agents/jobs].
+- `git checkout -- <file>` on a shared file dropped the open lines of each other agent. Remove your own lines with an edit — 2026-12-02 [agents/git] (`agent-ops.md` §2).
+- A commit by path took the open hunk of another agent in the same file. Stage one hunk with `git apply --cached`, and commit with no pathspec — 2026-12-02 [agents/git] (`agent-ops.md` §2).
+- Two rows of other agents took the next two decision numbers during one chain run. Read the tail of the log when you write the id — 2026-12-02 [agents/records] (`agent-ops.md` §3).
+- A how-to document named a remote host, and an agent read that as a permission. Ask the owner before the first file goes to a host — 2026-12-14 [agents/hosts] (`agent-ops.md` §5.2).
+- A model gateway cut a review call after about ten minutes with no byte. Lower the reasoning effort, or shorten the prompt — 2026-12-14 [agents/review] (`agent-ops.md` §4).
+- A reviewer of another model family guessed a pin polarity, because its package lacked the datasheet note — 2026-12-14 [agents/review] (`agent-ops.md` §4).
+- A review planned a fix for a part that stood only in a frozen copy of a BOM. Find the part in the netlist and on the board first — 2026-12-02 [review/records] (`agent-ops.md` §4).
 
 ## tooling / determinism
 - Bambu Studio CLI (02.08.x): `sparse_infill_density` 100 % is rejected (rc -18) — use top / bottom shell thickness for a solid column. A two-filament slice with a prime tower SEGFAULTS (rc -11 / 133, "no filament colors found in projects") unless each slot's filament JSON carries `filament_colour` (or `--filament-colour '#..;#..'`). Bisect on the temp inputs one variable per run — 2026-09-29 [tooling/bambu].
@@ -369,6 +385,14 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - Two Python versions round a distance differently, and two hosts packed one variant differently. Name one build host of record — 2026-11-26 [tooling/hosts].
 - A 0.05 mm raster read one cut as two values. Check a row near its limit with polygons, and name the measure beside each number — 2026-11-26 [tooling/raster].
 - A study key that names a site built a board with no change and no message when nothing matched. Such a key must stop the build — 2026-11-30 [tooling/keys].
+- A cut test by path length passed a point 0.02 mm beside a long track: the excess grows with the square of the offset. Test the distance to the segment — 2026-12-01 [tooling/geometry] (`pcb-layout-dfm.md` §14).
+- A window list that tested end points missed a long track that crossed the window and closed the layer — 2026-12-02 [tooling/geometry] (`pcb-layout-dfm.md` §14).
+- A sign slip in a reader of a part frame mirrored a wide flex tail. Check each reader against one number of an earlier report before use — 2026-12-01 [tooling/frames].
+- A code list in an unquoted zsh variable read as one long code, and the output held one empty record. Check the count line of each batch read — 2026-12-14 [tooling/shell] (`agent-ops.md` §5.3).
+- The CAD wrote one straight Gerber draw from the other end at the next export. A compare that kept the direction read DIFFERENT on an equal picture — 2026-12-02 [tooling/gerber] (`pcb-layout-dfm.md` §1.7).
+- A variant name alone moved four zone fills by a tiny area: the generator made the item ids from the name — 2026-12-02 [tooling/identity] (`pcb-layout-dfm.md` §1.7).
+- A field update of a frozen board on another CPU architecture moved four fill points. A text write of the property lines moved none — 2026-12-14 [tooling/hosts] (`pcb-layout-dfm.md` §1.7).
+- A later build that set a list key under a YAML merge key lost the added lines of its base. Copy the lines — 2026-12-14 [tooling/yaml].
 
 ## kicad / drc / swig *(worked examples; the mechanism generalises to any CAD CLI)*
 - `kicad-cli pcb drc` honours ONLY explicit `netclass_assignments`, never `netclass_patterns`, and NO DRC exclusions. Emit per-net assignments from the generator, assert a canary rule fires exactly once. Accepted residue = a generated RULE (`enclosedByArea`, not `insideArea` which is an intersection test — prove with a negative construction in `--selftest`).
@@ -389,6 +413,9 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - The zone fill moved by a tiny area when only silk texts changed, and at one corner between two equal runs. Compare fills by area — 2026-11-27 [kicad/fill] (`pcb-layout-dfm.md` §1.7).
 - On one CAD version, two zones of one net with one priority that overlap gave a DRC error *(worked example)*. Cut a window with a zone of the other net at a higher priority — 2026-11-28 [kicad/zones].
 - A pour island with no via reads as a zone-to-zone item at the zone origin, with no pad. Find the island in the filled polygons — 2026-11-26 [kicad/fill].
+- A helper returned a footprint after its board left scope, and the CAD Python ended with exit 134 and no trace. Return plain values — 2026-12-02 [kicad/swig].
+- The DRC read no gap between two pads of one net, and two mask openings joined — 2026-12-02 [kicad/drc] (`pcb-layout-dfm.md` §14).
+- The library check gave other warning rows on another machine, with equal error classes. Compare the error classes — 2026-12-14 [kicad/drc] (`pcb-layout-dfm.md` §1.7).
 
 ## layout
 - A 0.62 via ring at 0.16 rules cannot sit on every other pin of a 0.5 mm pitch part; alternate in/out, GND to the pour *(worked example)* — 126.
@@ -453,6 +480,15 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - The four directions of a multi-way switch pointed to its body corners. A bring-up reviewer found it on the drawing — 2026-12-01 [layout/mech] (`pcb-layout-dfm.md` §11).
 - A flex tail was modelled as one strip. The drawing shows a wide part beside the module, and it lay over another part — 2026-11-30 [layout/mech] (`pcb-layout-dfm.md` §11).
 - A switch with locating holes found no place in a search of the whole band: its holes met inner copper at every site — 2026-12-01 [layout/mech] (`pcb-layout-dfm.md` §11).
+- The router put a via beside the pad where a route ended, and left a tip beyond each tap — 2026-12-01 [layout/router] (`pcb-layout-dfm.md` §1.6).
+- The router drew the last piece into a pad twice, and a set diff did not show it. Count the duplicates — 2026-12-01 [layout/router] (`pcb-layout-dfm.md` §1.6).
+- A net change at connector lands met the old template tracks of the old nets in the start board, and the start board had shorts — 2026-12-02 [layout/templates] (`pcb-layout-dfm.md` §1.6).
+- A rectangle courtyard at 45 degrees met a neighbour with its tips at every site. Check the tips before an angle is promised — 2026-12-01 [layout/placement] (`pcb-layout-dfm.md` §11).
+- A maker's land sat a little further out and was a little longer than the stock land. Two pads then broke the clearance rule — 2026-12-02 [layout/lands] (`pcb-layout-dfm.md` §11).
+- A larger pad joined a fill island that the island removal setting of the zone removed before, and the fill came back — 2026-12-02 [layout/fill] (`pcb-layout-dfm.md` §11).
+- A test pad inside a small pour cut the pour path of a pad with no plated hole of its own — 2026-12-14 [layout/fill] (`pcb-layout-dfm.md` §11).
+- Two displays of one size with the same tail had pin 1 at opposite edges — 2026-12-02 [layout/display] (`pcb-layout-dfm.md` §11).
+- A flat tail did not fit: the tail length plus the margin to the active area was over the board width — 2026-12-02 [layout/display] (`pcb-layout-dfm.md` §11).
 
 ## si / high-speed (`references/high-speed-si.md` carries the rules; one line each here)
 - A requirement closed on a simplified twin reopened on the launch of record: the twin had a solid plane and no contact posts, and read 9 dB better than the real launch. Solve the layout of record with ports that see the quantity — 2026-11-01 [si/model].
@@ -574,6 +610,9 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A through-hole footprint had no legal drill: the fab's hole-to-hole spacing and its ring capped the drill under the size of the part tail. Check both tolerance ends — 2026-11-27 [dfm/tht].
 - A PDF export put the board off the page: the plot uses the board's own coordinates. Look at the PDF before an order note names it — 2026-11-27 [dfm/export].
 - A board with unplated holes needs two drill files. One merged file leaves the plating of a hole to the reader — 2026-11-27 [dfm/drill].
+- A review that listed text items called a silk mark absent. A via had cut it, and it was a polygon. Render the face — 2026-12-02 [silk/review] (`agent-ops.md` §4).
+- A spacer land with one closed paste ring had no bridge, so the stencil centre had no support — 2026-12-02 [dfm/stencil] (`pcb-layout-dfm.md` §7).
+- The pad paste margin shrank both axes where one axis was asked. A paste-only pad carries the narrow opening — 2026-12-02 [dfm/paste] (`pcb-layout-dfm.md` §7).
 
 ## jlc / fab *(the worked example; the pattern is: verify the fab's form live, mirror its checker, never trust the published limit)*
 - Published 2 oz outer minimum 0.16/0.16; the board sat at 0.15 believing it was the limit.
@@ -608,6 +647,11 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A candidate went to the fab's checker with a control run of the board of record. The diff by class showed the one new item — 2026-12-01 [fab/dfm] (`fab-dfm.md` §2).
 - A part library host answered 403 after about 60 reads in a burst. Read in rounds, and keep each read in a file with its address and time — 2026-11-30 [fab/library].
 - A quote form kept the test row of the last case. Read each case in a fresh form state — 2026-11-27 [fab/quote] (`fab-dfm.md` §5).
+- The vendor DFM named a copper feature by its size, and a via land read like a mask opening. List the openings that differ from a control Gerber — 2026-12-01 [fab/dfm] (`fab-dfm.md` §2).
+- A rotation rule matched a stock footprint name, so a renamed footprint lost its angle — 2026-12-02 [fab/cpl] (`pcb-layout-dfm.md` §10).
+- A rotation rule keyed on the fab part code changed the placement file of an older package — 2026-12-02 [fab/cpl] (`pcb-layout-dfm.md` §10).
+- A stock part had no drawing in the fab's footprint library, so its rotation proof read BLOCKED. Read the library drawing of each added code before the package build — 2026-12-14 [fab/cpl] (`pcb-layout-dfm.md` §10).
+- A kept Gerber zip and the file list of a later build disagreed, and a reviewer read a listing fault — 2026-12-14 [fab/package] (`pcb-layout-dfm.md` §1.7).
 
 ## sourcing
 - A drawing page that `pdftotext` returns empty still yields its numbers: `pdftoppm -f N -l N -r 110 -png` and read the render — no BLOCKED row needed — 2026-09-29 [process].
@@ -633,6 +677,14 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A package shrink turned two capacitors from X7R to X5R with no word in the diff. One lost a quarter of its value at the rail voltage — 2026-11-27 [sourcing/bias] (`part-verification.md`).
 - A consigned part carried a fab code with stock 0. The code moved it back into the fab's BOM. Leave the field empty — 2026-11-30 [sourcing/consigned] (`part-verification.md` gates).
 - A distributor datasheet link was an image catalogue with no text layer. A contact sheet of thumbnails finds the rating page — 2026-11-27 [sourcing/datasheet].
+- One code read stock, zero, zero and stock again at the fab in one day. Read a line twice before a part change on a zero — 2026-12-01 [sourcing/stock] (`part-verification.md`).
+- The stock of a single-maker IC fell to half of the run need in two days. Keep a verified alternate order code in the same footprint — 2026-12-16 [sourcing/stock] (`part-verification.md`).
+- An automotive order code stood in the datasheet of a sibling device, not in the sheet of its name — 2026-12-16 [sourcing/datasheet] (`part-verification.md`).
+- A maker's sheet held two drawings for one package code — 2026-12-02 [sourcing/datasheet] (`part-verification.md`).
+- A datasheet revision added one warning line on unpowered bus pins. Read the revision table first — 2026-12-02 [sourcing/datasheet] (`part-verification.md`).
+- The higher-voltage part "already on the BOM" was one case size larger than the land — 2026-12-02 [sourcing/parts] (`part-verification.md`).
+- A traceability check row held the old MPN in its pattern after a part change — 2026-12-01 [sourcing/records] (`part-verification.md` gates).
+- A distributor datasheet of a ceramic capacitor was a catalogue with no DC bias curve. Plan a browser read of the maker page — 2026-12-01 [sourcing/datasheet].
 
 ## mechanical / case
 - A pluggable module is not a plain box (a cabled transceiver module: bottom open at the leading edge, latch recess on top, corners R 0.15..0.60). Anything that grips it bears on the faces the standard's drawing shows solid. A pocket corner radius comes from the drawing (R > 0.66 clips a legal module), not from a print rule of thumb — 2026-09-29 [mechanical/msa].
@@ -747,6 +799,10 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - The slicer puts ASA and ABS in one adhesion class, so ASA takes the ABS support filament — 2026-11-09 [mech/fdm] (`fdm-print-optimisation.md`).
 - A print DFM row that samples a surface read PASS at the default count and FLAG in 3 of 3 runs at a higher count. Sample again with more points and three seeds — 2026-11-27 [case/dfm].
 - A thin wall was blamed on a new feature; the old part had the same wall. Measure the old part with the same tool before a cause goes into a record — 2026-11-27 [case/dfm].
+- A peg hole went from plated to unplated, and the vendor band doubled the peg play — 2026-12-14 [mech/tolerance] (`pcb-layout-dfm.md` §2.1).
+- A no-go gauge one step over the nominal hole failed two gates at its cap — 2026-12-14 [mech/tolerance] (`pcb-layout-dfm.md` §2.1).
+- One changed term failed more gates than the decision row named — 2026-12-14 [mech/tolerance] (`pcb-layout-dfm.md` §2.1).
+- A pin gauge step could not run: the connector boss fills the peg hole after assembly. Order bare boards of the lot — 2026-12-14 [mech/arrival] (`pcb-layout-dfm.md` §2.1).
 
 ## fea
 - Gmsh refuses CGAL STLs as volume boundaries; fTetWild meshes them; drop zero-volume slivers or K is singular.
@@ -825,6 +881,10 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - An MCU's watchdog reset kept the GPIO pad state, so a GPIO-driven reset line never pulsed. Read the reset-source table, and reset the peripheral from a supervisor or the reset pin — 2026-11-10 [software/firmware] (`schematic-phase.md` §7).
 - A leakage read at a connector pin read resistors and unpowered ICs, not only the protection diode. Judge the rise — 2026-11-13 [software/bench] (`software-track.md` §18).
 - A read voltage on a supply pin passed a power switch's lockout and powered the unit. Check every part on the node first — 2026-11-13 [software/bench] (`software-track.md` §18).
+- An isolation read between two supply nets was far from open: each net had a divider to ground — 2026-12-02 [software/bench] (`software-track.md` §18).
+- An in-circuit read of a feedback string gave under a third of its value. Calculate each reading with a nodal solve — 2026-12-02 [software/bench] (`software-track.md` §18).
+- A first-power reading held only with the trim DAC written. A blank DAC gave another rail voltage — 2026-12-14 [software/bench] (`software-track.md` §18).
+- A bench supply level stood near the start-up threshold of one part on the rail, and the pass window came from the design band — 2026-12-02 [software/bench] (`software-track.md` §18).
 
 ## documentation
 - Every mention of a retired string across live docs after a design change: grep, not memory; logs and reviews keep stale words on purpose.

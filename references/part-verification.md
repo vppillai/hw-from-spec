@@ -31,6 +31,16 @@ The rule covers every fact a design or a study takes from a part, not only the f
   under DC bias. The nominal value of a capacitor holds at 0 V.
 - Write the rating from the datasheet in the BOM row, not the words of the brief or of the decision row.
 - A maker page can hold its curves as numbers. Read those numbers, and read the test condition of each curve from the data.
+- Stock can move between the warehouses of a fab and its distributor inside one day. One code read zero and then tens
+  of pieces on the same day *(worked example)*. Read a line twice, some minutes apart, before you decide a part change on a zero.
+- An order package takes its own live read. A read of the same day by an earlier pass is not enough.
+- For each IC with one maker, keep a [V] alternate order code in `Alt_MPN`, where one exists. The alternate is another
+  grade or packing, or a pin-compatible part, in the same footprint. Where none exists, write that in the row; the
+  stock-trend gate applies. Read both codes on the order day. One stock dropped under the run need in two days
+  *(worked example)*.
+- A part that is "already on the BOM" fits only when its package matches the land on the board. Read the footprint before
+  a decision row names the part.
+- A typical curve gives no limit. State the load point that a figure from a curve uses.
 
 ## Tags
 | Tag | Meaning | Allowed on a fitted part? |
@@ -73,7 +83,7 @@ Record every endpoint that answered in `90-log/ENV.md`; a fab that changes its A
 - **CPL rotation**: offsets per footprint family from two independent rotation databases; only agreeing rows are `review: false`; a `+90` for 1×N headers is confirmed only by the fab's 3-D preview. The REVIEW worklist follows the rule (unverified offset), not the side. A measured row per fab part code overrides a footprint-family row (`pcb-layout-dfm.md` §10).
 - **Alternates**: `Alt_MPN` / `Alt_LCSC` fields on every symbol; alternates are verified the same way.
 - **Consigned parts**: a consigned part is a schematic field, not a note. An empty fab-code field, `Confidence: N/A` and a distributor key move the part from the BOM file to the procurement file. The BOM, the CPL and the procurement file then agree by construction. Never put a fab code with no stock in the fab-code field. Give the row its own datasheet key. Take the distributor variation with stock and the smallest quantity that covers the run need with attrition, in a packaging that the fab accepts. The rotation proof of a consigned part is in `pcb-layout-dfm.md` §10.
-- **Part change sweep**: a part change leaves stale figures in every model that reads the part. In the commit of the change, search the old MPN in the spec, the ratings, each model input and the test plan. Search the test plan for the effect of the part, not only its refdes. Check each old MPN against the regenerated BOM, because one row can carry two uses.
+- **Part change sweep**: a part change leaves stale figures in every model that reads the part. In the commit of the change, search the old MPN in the spec, the ratings, each model input and the test plan. Search the test plan for the effect of the part, not only its refdes. Check each old MPN against the regenerated BOM, because one row can carry two uses. A check row of the traceability file can hold an MPN in its pattern. Search that file too.
 
 ## Datasheets (rule 3)
 Every VERIFY item in the findings is closed by reading the primary datasheet, page/section cited in `10-spec/datasheet_notes/<part>.md`, before the
@@ -93,6 +103,14 @@ for heights. Values read from curves are marked "not in datasheet text" with the
 - **The stocked sibling.** A distributor may stock a sibling ordering code, not the one in the design. Read the stocked part's own drawing
   before the footprint takes it. List what differs from the designed part: material, size, options. One option suffix changed only the
   material and the spring height; the footprint held.
+- **Read the revision table of a changed datasheet revision first.** One revision added a single warning line to a pin table
+  *(worked example)*.
+- **Find the order code in the device table of the sheet before a compare.** An order code with a grade suffix can belong
+  to the datasheet of a sibling device, not to the sheet that its name suggests.
+- **One package code can have two drawings in one sheet.** Read each package page. Check that the land of one drawing
+  does not touch a lead or an exposed pad of the part of the other drawing.
+- **A second source with the same case code can have another size tolerance class.** The maker's land table has one row
+  for each class. Read the row of the class of the part, and measure the footprint against it.
 
 ## Bought hardware (feet, screws, inserts, labels) — where a live read is possible
 Rule 1 applies to every purchased item, not only fab codes — and for hardware the usual pages are closed to an agent: **McMaster-Carr answers every

@@ -31,6 +31,8 @@ A vague brief costs a rework round. Brief every worker from `templates/AGENT_BRI
   cp file /tmp/mine; git show HEAD:file > /tmp/base; <apply your edit to /tmp/base>
   blob=$(git hash-object -w /tmp/base); git update-index --cacheinfo 100644,$blob,file; git commit -m "…"   # index only, no pathspec
   ```
+  The shorter way: stage your hunk with `git apply --cached` of a patch that holds only that hunk. Check that the index holds
+  one file. Then commit with no pathspec.
 - `git commit -- <path>` commits the working-tree state: a `git rm --cached` untrack is re-added while the file exists on disk → index-only commit.
 - Stage and commit a `git rm`/`git mv` set in ONE command; the next agent's bare `git commit` sweeps a staged set into its commit.
 - After an explicit-path commit of a generated set: `git status --short <paths>` (globs skip siblings silently).
@@ -60,6 +62,8 @@ A vague brief costs a rework round. Brief every worker from `templates/AGENT_BRI
   findings for the ignored files that live only in the main checkout.
 - `git checkout -- <set>` restores the tracked STLs too, not only the check records. Prove on a fresh export first, restore afterwards, and
   never commit a partial-run record.
+- Never run `git checkout -- <file>` on a shared file to drop your own lines. It drops the open lines of every other
+  agent in that file. Remove your lines with an edit.
 - **Run `git -C <clone> status` before you use scripts from a scratch clone.** If the folder is not a repository or shows deletions, delete it
   and clone again. A scratch clone of the skill lost files twice in one day: 53 deletions with missing objects, then the whole `.git` **[K]**.
   A script that runs from a clone fails loudly on a broken one (exit 2 with the missing path named), never with a silent skip.
@@ -97,6 +101,8 @@ A vague brief costs a rework round. Brief every worker from `templates/AGENT_BRI
 - A union is right for new rows and wrong for a row that one side edited in place. A blocker closed on one branch kept its old open
   copy beside the closed one *(worked example)*. A duplicate-line check misses it, because the two lines differ. After every merge of a
   table log, list the duplicate row ids (`grep -oE '^\| [A-Z]+-[0-9]+ ' <file> | sort | uniq -d`). Keep the newest status of each.
+- Read the tail of the decision log at the moment you write a row id into a source file, not at the start of the task.
+  Other agents can take the next numbers during one chain run.
 - Name the selftest parts in the brief. Two agents both named their new block `part i`; the interpreter kept the later definition
   and hid the first. The merger greps for duplicate definitions before the selftest runs, and keeps the file's main guard at
   the end, after every part. A part defined after the guard raises a name error at the call.
@@ -216,6 +222,16 @@ A vague brief costs a rework round. Brief every worker from `templates/AGENT_BRI
   limit, a model at full effort can use the whole limit and return no answer. Treat an empty or cut-off answer as no review,
   and rerun it (the empty-report rule above). If you lower the effort to fit the limit, count that answer as a shallow
   cross-check only.
+- **Keep a reviewer call under the time limit of its gateway.** A gateway can cut a call that sends no byte for some
+  minutes, even with streaming. A large reasoning model on a long prompt passes that time. Lower the reasoning effort,
+  or take a faster model of the same family. The line above says how to count an answer at a lower effort. Keep each
+  prompt under the context limit of the model.
+- **Give each review pass the datasheet note of every IC that its question names.** A reviewer without the note guesses
+  a pin polarity. Rate a pin-polarity claim only after you read the note yourself.
+- **Find the part on the board before you plan a fix.** A row in a frozen copy of a list is not a part of the board.
+  Find the part in the netlist and in the board file.
+- **Render the face before you call a silk mark missing.** A generator can write a clipped mark as a polygon, not as a
+  text. A review that lists text items reports it as absent.
 
 ### 4.1 Persona panels
 A package and a checklist find what the checklist names. A persona finds what one kind of expert fears. Assign personas in every
@@ -410,6 +426,8 @@ A licensed solver on a shared cluster belongs to other people's work. Your job r
   field can make an idle host unschedulable.
 - A link that dangles on one host can be live on another that mounts the same home. Check every host that mounts it, and search
   the runner scripts for the path, before you remove anything in a shared home.
+- A document that says how to use a remote host is not a permission to use it. After a host is purged, ask the owner before the
+  first file goes to it. The owner's word comes first, then the set-up.
 
 ### 5.3 Shells, scripts and worktrees
 - Bash reads a running script as it goes. Lines appended to it run at the end of the current run. Never edit a script while a job
