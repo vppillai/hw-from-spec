@@ -261,3 +261,14 @@ Run these before the spec fixes a target or a board split. A study of §6 cites 
   the current of the edge, with the gate resistor of record.
 - **Judge a track behind a resettable fuse at the trip current.** The fuse does not protect a thin track between its hold
   current and its trip current. Take the trip current at the lowest ambient from the derating curve.
+- **Look for a capacitor on the load node before a current-limit resistor moves to the supply side of a PWM load.** A
+  capacitor behind the resistor feeds the pulses with no limit. The mean current stays, and the peak is the mean divided
+  by the duty.
+- **A series resistor in a feed does not protect a lower rail whose regulator cannot sink current.** Compare the fed
+  current with the lightest rail load, for example the MCU in reset. Do not compare it with the load at work.
+- **Weight the temperature coefficient of a series string by resistance share.** A part with a small share of the string
+  adds little. Calculate the weight before a rough figure goes into a decision row.
+- **A lower set point for a high-side limit costs the same millivolts on every low-side budget.** List the low-side rows
+  before you choose the value, the supply-noise allowance with them.
+- **Check a rail maximum with the load-release step added**, not only at the steady corner. Of two stocked divider
+  values, one passed the steady corner and failed with the step *(worked example)*.

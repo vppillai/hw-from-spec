@@ -1,6 +1,6 @@
 # CHANGELOG — hw-from-spec
 
-## Current state (0.14.0): read this instead of replaying the entries below
+## Current state (0.14.1): read this instead of replaying the entries below
 
 - **Procedure** `SKILL.md`: day-1 setup + the kickoff questionnaire (A0 scope, then every owner decision the scope needs, recommended answers,
   fourteen batches at most), layout-forward design from kickoff to G1 (floorplan, channel and escape counts, power-stage templates,
@@ -46,6 +46,42 @@
   address and public pull-request numbers excepted) — `scripts/generic_lint.py` reads the whole repo
   (CHANGELOG and docs included; history keeps its measured numbers), a fenced worked example keeps numbers and kinds but never a name, and the
   repo carries no project retro (a retro report is folded, then deleted).
+
+## 0.14.1 - 2026-12-21 - Proof of a small change, late items, rotation rule scope and bench readings
+
+Source: the project log of 2026-12-01 to 2026-12-16. A routed board took late pads, land changes and a part change before its
+order. This is a patch bump: rules in existing sections, no procedure step.
+
+### Added
+- `references/pcb-layout-dfm.md` §1.6: a clean end and a guarded land for a drawn route, the duplicate count, start rows
+  after a net change.
+- `references/pcb-layout-dfm.md` §1.7: the duplicate count, the three legs of "no copper change" and a change that is local by
+  place. It also holds the id seed of a candidate, error classes across hosts and a draw with no direction. The package
+  lines are the stop on a difference from the reviewed set, a zip with its own file list and a field change as text.
+- `references/pcb-layout-dfm.md` §2.1: a plated hole that becomes unplated, the whole self-check after one changed term,
+  the gauge cap, bare boards for a pin gauge, the spacer ring.
+- `references/pcb-layout-dfm.md` §7: the paste-only pad and the bridges of a paste ring. §10: the scope of a rotation rule.
+- `references/pcb-layout-dfm.md` §11: display tails, a part at 45 degrees, a late item on a routed board, the fill after a
+  pad change. §14: the gap between two pads of one net, geometry tests.
+- `references/part-verification.md`: two stock reads before a zero decides, the read of the order package and a second source per
+  single-maker IC. It also holds the land of a part "already on the BOM" and typical curves. The datasheet lines are the
+  revision table, the order code in the device table and two drawings per package code.
+- `references/schematic-phase.md` §7: five power rules (a capacitor behind a moved limit resistor, a rail that cannot sink,
+  the drift of a series string, low-side budgets, the load-release step).
+- `references/software-track.md` §18: expected readings from the netlist, the state of each programmable part, the supply
+  check of a bench step.
+- `references/agent-ops.md` §2: two lines on shared files. §3: the row id read. §4: four review lines. §5.2: a host name is
+  no permission.
+- `references/pitfalls.md`: 60 dated lines in the process, agents, tooling, CAD, layout, silk, fab, sourcing, case and
+  software sections.
+
+### Changed
+- `references/part-verification.md` gates: the part change sweep also searches the check patterns of the traceability file.
+- `evals/core_rules.yaml` and its manifest: the guard list of `references/software-track.md` §18 holds the 11 added sentences.
+- Version 0.14.1 in `SKILL.md`, `README.md` and "Current state".
+
+### Not done
+- No script runs the three-leg proof or the text write of board fields. The project builds both from its own board dump.
 
 ## 0.14.0 - 2026-12-01 - Stalled routers, board identity, the change-set round and the freeze
 

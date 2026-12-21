@@ -301,6 +301,13 @@ reason and one worked example.
   let the run through.
 - Pattern traffic adds heat over the idle hold at the same budget. One fit under traffic read 13 K above the idle fit, with a slope 1.6 K/W steeper.
   Size the cooling and the soak limits from a fit under traffic.
+- Calculate each expected bench reading from the netlist, with a nodal solve. An isolation read between two supply nets
+  is not open when each net has a divider to ground. An in-circuit read across one part of a divider is low, because
+  the meter also sees the path through ground. Write the expected value, with a stop value under it.
+- A first-power step names the state of each programmable part. A blank trim DAC gives another rail voltage than a
+  written one. Give the reading for each state. Say which rail stays off until the trim is written.
+- A bench step under the normal supply needs two checks. Compare the supply with the highest start level of each part on
+  the rail. Take the pass window from the tolerance corners, not from the design band.
 
 ## 19. The register map as data
 - A tester that reads only the bytes its tests need grows a pile of constants with holes. An audit read 7 of 18 page families
