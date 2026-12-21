@@ -23,3 +23,9 @@ pockets:
 - [references/pitfalls.md, null, 0, 1, 0, b8624be82a059aad1daeae3f1105b7601b133a73ee8a407087801b910fecb0a2]
 public-export:
 - [references/release-and-cut.md, '## 15. ', 81, 3, 0, ff46fc016b4f722bc1833a803221326b6ca676b048a3d77991a3d613df698f52]
+review-tooling:
+- [workflows/README.md, '## External models', 3, 0, 0, c6713b6e0f47ae18ab86be2b1eea4f9539531756b3d4c76bc2f58372fdb6d39c]
+- [SKILL.md, null, 2, 0, 0, 10a28dc2f9f34ef77b3e1b79e8d9df9fd523d7163d3421f8778c7cb2461197bc]
+part-selection:
+- [references/part-verification.md, '## Every part fact, read live', 4, 0, 0, 4a7ed7db6c985b20a62300a5c858d1e7ba30ab27fe6ba588d181ccf5b9a1c441]
+- [references/schematic-phase.md, '## 7. ', 4, 0, 0, b3979995f0f43dcdf34e2db5f289029569fd62591e39cbba8dfc3fdd91d9bcc9]

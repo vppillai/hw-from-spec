@@ -1,6 +1,6 @@
 ---
 name: hw-from-spec
-version: 0.14.1
+version: 0.15.0
 description: Run a hardware project (a PCB, a printed or CNC enclosure, or both — scope chosen at kickoff; contract fab such as JLCPCB) from a written specification to a production cut with an owner-gated, generated-only, blind-reviewed workflow — a kickoff questionnaire that asks every owner decision up front with recommended answers, a zero-warning manufacturability bar, and a retro that folds each project's learnings back into the skill. Use this whenever someone starts a board or enclosure project from a spec, asks to set up gates, a decision log, generators, part verification, a fab DFM mirror, a case pipeline, FEA, blind reviews, a release report or a production cut for one, or resumes such a project, or wants the skill improved from a finished project — even if they only say "new KiCad board", "order this at JLC", "review the layout", "cut the release" or "what did we learn".
 ---
 
@@ -89,17 +89,20 @@ reference when you reach that step, not before. Nothing here is specific to one 
 
 Before the spec is read and before any CAD, ask **A0 Scope** alone (`ee` / `mech` / `both`). RECOMMENDED = what the brief implies, `both` when a
 board is designed and housed; each option says what it skips. Then ask **every decision class that scope needs**, grouped by phase. Ask them in up
-to fourteen batches with the **`AskUserQuestion` tool** (≤ 4 questions per call, ≤ 4 options per question). "accept every recommended answer of this
+to fifteen batches with the **`AskUserQuestion` tool** (≤ 4 questions per call, ≤ 4 options per question). "accept every recommended answer of this
 batch" is the first option of the batch's first question. The classes are: product / process / material / quantity. PCB build [ee, both]:
 layers, copper, impedance, finish, min part size + link policy, assembly sides, test points, panel, the size and layer budget
-with its fallback, the routability gate limits, the swap policy (§1.3). Enclosure architecture [mech, both]: pieces,
+with its fallback, the routability gate limits, the swap policy (§1.3). It also asks the power-up state of each switched output. Enclosure architecture [mech, both]: pieces,
 retention = screws + inserts / magnets / none, coupling, feet, labelling = deboss / plate / badge, fan, vents, light pipe, two targets, brand
 marks = ironed top-face feature / flush AMS colour body. The manufacturability bar per target and what may be waived (default: zero / zero /
 nothing). Verification: coupons, dummies, review rounds per gate, visual inspections, vendor API read before the order, FEA. Bought parts:
-acceptable verification sources, the blocked-source rule, stock floor. Software / test posture [ee, both]. Release / cut / CI / the retro.
-Identity, envelope and delegation. **Every question carries its scopes. A question outside the scope is not asked (KICKOFF_ANSWERS row
+acceptable verification sources, the blocked-source rule, stock floor, consigned parts, vendor models that the owner fetches. Software / test
+posture [ee, both]. Release / cut / CI / the retro. Repository visibility and the files that stay out, a progress page, where tools
+install, what an outside review tool may read. Identity, envelope, delegation and the known-limitations policy. **Every question carries its scopes. A question outside the scope is not asked (KICKOFF_ANSWERS row
 `n/a (scope)`), and a batch with nothing applicable is skipped.** **Every question lists its RECOMMENDED answer first (marked) and two or three
-alternatives with a one-line consequence**. Each batch opens with "accept every recommended answer of this batch". Answers go into
+alternatives with a one-line consequence**. Each batch opens with "accept every recommended answer of this batch". After batches 0 and 1,
+offer "accept every remaining recommended answer" once. Each row it covers reads `yes (bulk)` and cites the one D row with the owner's
+words; D1 is still confirmed in words. Answers go into
 `10-spec/KICKOFF_ANSWERS.md` (`templates/10-spec/KICKOFF_ANSWERS.md`), one owner D row each. The agent transcribes the owner's words, quoted, or
 writes `accepted recommended` when the default stood. The machine-readable values go into `project.yaml`: `project.scope`, the `kickoff:` mapping, the
 `board:` block, `fab_dfm.bar`, `print_targets.<t>` incl. `dfm_process`. Every answer class has a landing key in `templates/project.yaml`.
@@ -325,6 +328,11 @@ freeze, a design change needs a decision row and the change-set round of §5.
   (board STEP / envelope) carries the same [V] / [K] tag in SPEC §4 and `paths.mesh_provenance`.
 - Gate value ↔ MPN ↔ fab code on every fitted part (the BOM groups by code: a value edited on the symbol does not change the ordered part).
 - Stock gate is run-relative: qty per board × boards × attrition for every code, not "> 0" on a few.
+- A [V] stock figure names its live source and the time of the read. A read from a third-party mirror is [K].
+- A part that works in linear mode (soft start, current limit, inrush) gets its safe operating area read from the curve before the spec
+  names it. Read it at the operating voltage and pulse duration, with one device carrying the whole load (`references/part-verification.md`).
+- Settle a power pin-row assignment from rendered figures of two primary sources: the figure of the standard and a drawing of the maker.
+  Never settle it from extracted text or memory. A continuity check before first power is an arrival row (§10.1).
 - **VERIFY item** = a value or claim in the spec (or in a review finding) that rests on a datasheet, drawing or standard nobody has read yet.
   Examples: a current, a pin function, a footprint dimension, a reflow limit, a standard clause. The spec author tags them `VERIFY` in 10-spec/SPEC.md (or the
   G0 review lists them in `20-design/VERIFY.md`: item, part, what to read). Each is closed by a row in `10-spec/datasheet_notes/<part>.md` (page/section,
@@ -355,13 +363,18 @@ Protocol (`workflows/README.md`, `references/agent-ops.md` §4):
 
 1. Freeze: commit, `git status --short --untracked-files=no` empty, `git worktree add --detach <frozen> HEAD`, then `git -C <frozen> submodule
    update --init` (otherwise the skill submodule is empty there and `scripts` dangles). Reviewers read only there.
+   Before the freeze, list the running studies that can change the artefact of record. Wait for each one, or declare a fix-check
+   round for it up front. The approval binds to the frozen commit, and the merge lists every row written after the freeze.
 2. Hand-off document = the only briefing. Its header is generated by `scripts/handoff_header.py` (board of record, HEAD md5 MATCH, package,
    case version, clean tree) — a hand-off naming a board the worktree does not carry invalidates the review. Add the one-paragraph waiver list
    (no reasoning) so verifiers do not re-find accepted items each round. A reviewer gets the reviewer part of `templates/REVIEW_HANDOFF.md`
    only: `scripts/handoff_header.py --reviewer-copy` writes it, and the workflows read nothing else. Its verifier annex (decision log, dispositions, errata) goes to the verifier.
+   The header names HEAD at generation time, one commit before the commit that adds the hand-off. That is expected, and the merge states both commits.
 3. Reviewers (the roster and families of the table above). An external model is an agent CLI of another model family
    in `--mode ask`, read-only. When no CLI exists, use the in-session fallback and say so in the merge. Inputs are identical: the artefacts + the
    role's checklist, never each other's output, never the author's dispositions, never the decision log. Reports to `80-reviews/<ROUND>_<role>_<model>.md`.
+   The Prepare phase runs the external CLI once in the frozen worktree and stops the round on an empty output. A workspace-trust flag
+   is the owner's choice, recorded in a decision row (kickoff E5, `workflows/README.md`). An empty external report is a tool failure, never zero findings.
 4. **One verifier WITH record access** (DECISIONS, KNOWN_ISSUES, BLOCKERS, SPEC + its errata, the test plan, the netlist / mesh of record) on
    every finding. The default is REFUTED unless the worktree evidence supports it. The classes are **CONFIRMED / ALREADY DECIDED** (the row that
    decided it, and whether its number still holds) **/ REFUTED / PARTLY / UNVERIFIABLE**. The verifier adds corrected text and severity, and a
@@ -416,6 +429,8 @@ provenance and tag. Test plan checks that every requirement has a measurable che
 in §2, and the generated header's board / package / case rows read **MISSING by design** — say so in the hand-off. Verdict options: approve the
 spec as is / after the REQUIRED edits / not yet. Merged report `80-reviews/G0_merged.md`; REQUIRED edits go into SPEC (owner text: OWNER rows,
 agent proposals: CC rows OPEN), the VERIFY list is closed or BLOCKED (§4), then the G0 ask (§1.1). G1 pack and roles: `references/schematic-phase.md` §4.
+For an in-line or pass-through product, write each interface requirement from the standard that the existing source meets. The
+internals of the downstream unit are a sanity check only (`references/schematic-phase.md` §7).
 
 ## 6. Layout phase and the adopt rule [ee, both] (G1→G2: `references/pcb-layout-dfm.md`; G0→G1: `references/schematic-phase.md`)
 
@@ -636,6 +651,8 @@ RSS. Measure serially and audit the sidecars before changing anything. Previews 
 record stay on the engine that passes the mesh gates. They are cached only on an inputs + engine key, with the sidecar md5 as a determinism check.
 Slicer / PDF / index caches live behind `--check`. Run one locked record round per batch. Do a one-value tweak inline rather than delegate it. The
 pool log is `${TMPDIR:-/tmp}/hwfs_jobs/jobs.log` or `jobs.sh --log FILE` (`references/agent-ops.md` §8; the project's CLAUDE.md "Agent operations" block).
+Run the standard and release tiers when no agent writes files, or in a frozen worktree: the read-only guard reports the edits of a
+parallel writer as its own. Use `set -o pipefail` in every record and gate chain that holds a pipe (`references/agent-ops.md` §5.3).
 
 ### 11.1 Resume (after a crash, a sleep, a new session)
 
@@ -680,7 +697,7 @@ row. The classifier is a keyword matcher: the report is the input to the change;
 | an existing STEP as a body of record | `scripts/step2stl.py`, `references/case-pipeline.md` §0 |
 | the evals and what is checked mechanically | `evals/evals.json`, `evals/run_evals.py` |
 | day 0: the kickoff questionnaire (every owner decision, recommended defaults, batches) | `references/kickoff-questionnaire.md`, `templates/10-spec/KICKOFF_ANSWERS.md` |
-| G0: SPEC / VERIFY skeletons, the spec review round | `templates/10-spec/SPEC.md`, `templates/20-design/VERIFY.md`, §5 |
+| G0: SPEC / VERIFY skeletons (approaches considered, known limitations), the spec review round | `templates/10-spec/SPEC.md`, `templates/20-design/VERIFY.md`, §5 |
 | G0→G1: design yaml shape, ERC gate (`erc_gate.py` + `20-design/erc_accept.yaml`), map checks, G1 pack, the studies before a next revision (§6) | `references/schematic-phase.md`, `templates/G1/` |
 | kickoff→G1: layout-forward design (floorplan, channel and escape counts, power-stage templates, placement budgets, pinouts, the routability gate) | `references/pcb-layout-dfm.md` §0, §1.3 here |
 | G1→G2: placement CSV, router session, G2 pack, PCB build rules (stack-up … panel), DRC census, route quality, parity, canary, power-path proof (§1.5), the stalled router (§1.6), board identity and the item diff (§1.7) | `references/pcb-layout-dfm.md` |

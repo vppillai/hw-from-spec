@@ -1,9 +1,9 @@
 # CHANGELOG — hw-from-spec
 
-## Current state (0.14.1): read this instead of replaying the entries below
+## Current state (0.15.0): read this instead of replaying the entries below
 
 - **Procedure** `SKILL.md`: day-1 setup + the kickoff questionnaire (A0 scope, then every owner decision the scope needs, recommended answers,
-  fourteen batches at most), layout-forward design from kickoff to G1 (floorplan, channel and escape counts, power-stage templates,
+  fifteen batches at most, one bulk option after the first two), layout-forward design from kickoff to G1 (floorplan, channel and escape counts, power-stage templates,
   placement budgets fed into the models, a routability gate before the schematic freezes; never a feature cut for layout),
   the gate model per scope (ee: G0 → G1 → G2 → order; mech: G0 → M1 → M2 → case order; both), the manufacturability bar
   (zero errors / zero warnings / no waivers, enforced by scripts), generated-only, the decision log, parts tags [V] / [K] / [K owner-read] / [S],
@@ -40,12 +40,55 @@
   agent-ops, high-speed-si, pitfalls — one home per rule, the others link.
 - **Checks**: three read-only tiers — inner `scripts/iteration_gate.sh [-- <cmd> ...]` (a change's `--check` + grader set), standard
   `scripts/adopt_gates.sh --no-clone` (`make gates`), release `scripts/adopt_gates.sh` (`make check`); `smoke/run_smoke.sh` runs every script selftest, the rule greps, the enforcement negatives, both lints
-  and the evals; 19 evals
+  and the evals; 22 evals
   with mechanical checks; `docs/reviews/INDEX.md` lists every blind review of the skill.
 - **Generic by rule**: the skill names no project, private part, board, order, private account or person (its own public repository
   address and public pull-request numbers excepted) — `scripts/generic_lint.py` reads the whole repo
   (CHANGELOG and docs included; history keeps its measured numbers), a fenced worked example keeps numbers and kinds but never a name, and the
   repo carries no project retro (a retro report is folded, then deleted).
+
+## 0.15.0 - 2026-12-21 - Review preflight, linear-mode parts, power protection rules and eight kickoff questions
+
+Source: the log of one project from kickoff to its G0 round. An in-line power board went through studies, simulations and a
+spec review. This is a minor bump: the review workflows gain a Prepare step, and the questionnaire gains a batch.
+
+### Added
+- `workflows/blind-deep-review.js`, `workflows/delta-audit.js`: a preflight of the external CLI in the Prepare phase, one run
+  per distinct model in the frozen worktree. An empty output stops the round, or moves the seat to the in-session fallback.
+  New slots: `{{EXTERNAL_TRUST_FLAG}}`, `{{ON_PREFLIGHT_FAIL}}`, `{{RUNNING_STUDIES}}`. The wrapper reports `tool_failed`, and
+  the merge names each single-family seat. The merge also lists what was written after the freeze and states both commits
+  of the hand-off.
+- `workflows/README.md` "External models": the preflight, workspace trust as the owner's choice, a tool failure is not zero
+  findings. Step 3: the running studies before the freeze and the commit that the header names.
+- `SKILL.md` §4: three part rules (the source of a [V] stock figure, the safe operating area of a linear-mode part, power pin
+  rows from two rendered figures). §5: the pre-freeze list of studies, the header commit, the preflight, and the interface
+  rule for an in-line product. §11: when to run the standard and release tiers, and `set -o pipefail`.
+- `references/part-verification.md`: mirror stock is [K], the safe-operating-area row, pin rows from two primary figures,
+  vendor models that a scripted fetch cannot reach.
+- `references/schematic-phase.md` §7: seven rules. An in-line product presents what its source presents. The others cover the
+  linear-mode part, auto-retry into a fault that stays, the hardware latch, thresholds against the upstream envelope, lockouts
+  in the simulation and vendor models before the order.
+- `references/agent-ops.md` §1: a hand-off file between the owners of one document. §4: four review lines. §5.3: the pipe
+  status and the read-only guard beside parallel writers.
+- `references/kickoff-questionnaire.md`: B12 (the power-up state of each switched output), E5 (what an outside review tool may
+  read), F1a (vendor models), F3 (a part that the fab's library lacks), H5 to H7 (repository and what stays out, a progress
+  page, where tools install) and I5 (known limitations). Batch 14 is new. One bulk option comes after batches 0 and 1.
+- `templates/project.yaml`, `templates/10-spec/KICKOFF_ANSWERS.md`: a landing key and a row for each new question.
+- `templates/10-spec/SPEC.md`: the approaches table in §1, the in-line interface line in §2, and §11 Known limitations.
+- `references/pitfalls.md`: 20 dated lines in the process, agents, tooling and sourcing sections.
+- `evals/evals.json`: evals 20 to 22 (empty external reports, an in-line power switch spec, the bulk kickoff answer).
+  `evals/core_rules.yaml` and its manifest: the groups `review-tooling` and `part-selection`.
+
+### Changed
+- `scripts/handoff_header.py`: the Generated row says that the hand-off commit is the next one. The selftest checks the line.
+- `evals/evals.json`: eval 8 says fifteen batches and names the bulk option. Eval 12 says B1 to B12.
+- Version 0.15.0 in `SKILL.md`, `README.md` and "Current state".
+
+### Not done
+- No script checks the keep-out list of H5 against the tracked files. The project writes that check with its checksum list.
+- The skill's own scripts and command blocks hold no `cmd | tail && next` chain, so no script changed for that rule.
+- Eval 11 still says B1 to B11 for the questions that a mech project never sees.
+- `scripts/project.py kickoff --check` does not read the `Rec.` column, so it does not tell a bulk row from a single answer.
 
 ## 0.14.1 - 2026-12-21 - Proof of a small change, late items, rotation rule scope and bench readings
 

@@ -13,7 +13,16 @@ by their D row, not re-stated.
 Scope {{SCOPE}} (kickoff A0): `scripts/project.py scaffold --scope` dropped the sections of the other scopes. In mech scope the
 fit input (a board STEP / mesh or dimensions) is a row in §4 tagged [V] (measured / vendor drawing) or [K] (owner-stated, unverified).
 
+Approaches considered. One row per approach, the chosen one first. Give each rejected approach its reason in one line, so a review
+does not open it again. A new approach is a new row with its D row.
+| Approach | Verdict | Reason (one line) | D row |
+|---|---|---|---|
+| {{chosen approach}} | chosen | {{reason}} | D-{{nn}} |
+| {{alternative}} | rejected | {{reason}} | D-{{nn}} |
+
 ## 2. Interfaces (connectors, buses, power in / out)
+In-line or pass-through product: write each interface row from the standard that the existing source meets, and cite the clause.
+The internals of the downstream unit are a sanity check only (`references/schematic-phase.md` §7).
 | ID | Interface | Connector / part | Signals / rails | Numbers that must agree with |
 |---|---|---|---|---|
 | R-E01 | {{interface, e.g. power in: connector type, V, A}} | {{MPN or [S] parameters}} `VERIFY` | | R-M02, R-T01 |
@@ -51,3 +60,10 @@ Pieces, retention, coupling, feet, labelling, fan / vents / light pipe — as de
 
 ## 9. VERIFY list (generated view: `grep -n VERIFY 10-spec/SPEC.md` → `20-design/VERIFY.md`)
 ## 10. Open questions (each becomes a CC row OPEN, never a silent assumption)
+
+## 11. Known limitations (kickoff I5)
+A known limitation is a limit that the system has with or without this product. Record it here with its source. Do not design it
+away, and do not write a requirement for it. A limit that the product must remove is a requirement in §3 or §4, not a row here.
+| ID | Limitation | Source (standard clause, measurement, vendor statement) | What the product does about it |
+|---|---|---|---|
+| L-01 | {{limitation}} | {{source}} | {{nothing / reports it / stated in the manual}} |

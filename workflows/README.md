@@ -22,6 +22,10 @@ part only (`scripts/handoff_header.py --reviewer-copy`).
      `{{PREVIOUS_MERGED_REPORT}}` is one report for the delta audit.
    - Tools: `{{CAD_PYTHON}}`, `{{CAD_CLI}}`, `{{FALLBACK_MODEL}}`, and `{{EXTERNAL_MODEL}}` (one model, for the inspection and the silk audit).
    - `{{EXTERNAL_MODELS}}`: quoted and comma-separated, at least one second-family model. Seat i gets entry i, cyclic.
+   - The external CLI: `{{EXTERNAL_TRUST_FLAG}}` is empty, or the workspace-trust flag of the CLI after the owner's decision row
+     (see External models). `{{ON_PREFLIGHT_FAIL}}` is `stop` or `in-session`.
+   - `{{RUNNING_STUDIES}}`: the running studies that can change the artefact, each with `waited` or `delta round declared`. Write
+     `none` when nothing runs. The templates throw on an empty value.
    - The load cap: `{{MAX_ROSTER}}` and `{{MAX_RUNS_PER_GATE}}` come from `project.yaml` `reviews:`. `{{RUNS_USED_THIS_GATE}}` counts the
      reviewer runs already spent on this gate. `{{FIXCHECK_ROUND_NUMBER}}` is 1 or 2 (delta audit).
    - `{{PERSONAS_BY_KEY}}`: a JS object from seat key to a persona block of `templates/REVIEWER_PERSONAS.md`. `{}` keeps the titles.
@@ -37,10 +41,14 @@ part only (`scripts/handoff_header.py --reviewer-copy`).
      `{{CHECKLIST_SOURCE}}`, `{{NET_CLASS_HIGHLIGHTS}}`, `{{RUN_TAG}}`.
    - Silk: `{{SILK_REGEN_COMMAND}}`, `{{COPPER_SIGNATURE_COMMAND}}`, `{{EXPORT_COMMAND}}`, `{{CROPS_COMMAND}}`. `{{SILK_DESIGN_INTENT}}` is the board's silk feature set (straps, legends, LED labels).
      `{{SILK_METRICS}}` holds the measured glyph widths and the via-to-ink cost of this board.
-3. Freeze: commit, `git status --short --untracked-files=no` empty, `git worktree add --detach <frozen> HEAD`, then
+3. Before the freeze, list the running studies that can change the artefact of record. Wait for each one, or declare a fix-check
+   round for it now (`{{RUNNING_STUDIES}}`). The approval binds to the frozen commit.
+   Freeze: commit, `git status --short --untracked-files=no` empty, `git worktree add --detach <frozen> HEAD`, then
    `git -C <frozen> submodule update --init` (a detached worktree leaves the skill submodule empty and the `scripts` link dangling); write the
    hand-off with `scripts/handoff_header.py` output under §0 (HEAD md5 MATCH, clean tree; at G0 board/package/case read MISSING by design) and
    the one-paragraph waiver list.
+   The header names HEAD at the time you generate it. The commit that adds the hand-off comes after it, so the frozen worktree
+   is one commit later. This is expected. The merge states both commits and checks that only the hand-off files differ.
 4. Run the workflow; the merge phase commits the review files with explicit paths.
 5. After the round: dispositions into the decision log (OWNER rows), generator/YAML changes for REQUIRED items, the merged report path into the
    verifier annex of the next hand-off (never the reviewer part).
@@ -53,6 +61,20 @@ empty report. The wrapper agent never judges the artefact itself. Keep the promp
 The packet ceiling is about 440 kB: above it the CLI returns 0 bytes with no error. macOS has no `timeout`. Run the CLI in the
 background with an EXIT line in its log, and wait on the completion notification or the `^EXIT` line.
 
+**Preflight.** The Prepare phase runs the CLI once per distinct model in the frozen worktree, with a one-word prompt and stdin closed.
+An empty output or a non-zero exit stops the round before any seat runs. A CLI can stop at an interactive prompt in a new folder:
+workspace trust, or a login. It then writes nothing, and every seat comes back empty. With `{{ON_PREFLIGHT_FAIL}}` = `in-session`, a
+seat whose model fails runs the in-session fallback below, and the merge names that seat.
+
+**Workspace trust is the owner's choice.** A trust flag lets the outside tool read the tree with no prompt. The owner decides what an
+outside tool may read (kickoff E5), and a decision row records the answer. Read the flag name from `agent --help`. Put it in
+`{{EXTERNAL_TRUST_FLAG}}` only after that row. Without the row, leave the slot empty and use the in-session fallback. Never answer the
+prompt for the owner.
+
+**A tool failure is not zero findings.** When the CLI exits non-zero or writes nothing on both tries, the wrapper sets `tool_failed`.
+The workflow counts that seat as single-family. The merge names every such seat in its first line and in the verdict, and the owner
+decides whether to rerun them.
+
 **In-session-only fallback** (no CLI, no API keys): keep the in-session reviewer, replace each `external()` call with a second in-session agent
 given a different persona and a different reading order (`{ label: 'review:<role>:claude-2' }`), keep the verifier and the merge unchanged. It is
 weaker (same model family) — say so in the merged report's reviewer-quality section.
@@ -62,7 +84,8 @@ weaker (same model family) — say so in the merged report's reviewer-quality se
   only the tiles. Keep the prompt at about 30 kB or less, and name the files in it. Launch it in the background with an EXIT line in the log.
   Wait on the harness's completion notification or the `^EXIT` line, never a foreground sleep loop (`references/agent-ops.md` §5).
   Then `test -s` the report. An EMPTY or error-only report is a failure: retry once with the fallback model and note the substitution.
-  If the retry fails too, write the failure into the report and return zero findings. The wrapper never judges the artefact itself.
+  If the retry fails too, write the failure into the report, set `tool_failed` and return no findings. That is a tool failure,
+  never zero findings. The wrapper never judges the artefact itself.
 - **Blindness clause** (every reviewer prompt). The only briefing is the reviewer copy of the hand-off in the frozen worktree
   (`<handoff>.reviewer.md`, written by `scripts/handoff_header.py --reviewer-copy` in the Prepare phase). Never read the full hand-off, `90-log/DECISIONS.md`, `90-log/KNOWN_ISSUES.md`, `10-spec/SPEC_ERRATA.md`,
   `80-reviews/<TAG>_*` or earlier merged reviews. Never read the live repo, except to write the own report. Every finding cites

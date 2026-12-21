@@ -65,7 +65,7 @@ def header(P, pkg=None):
             rows.append(("Board mesh provenance", f"**MISSING** `{mp}` in HEAD"))
     rows.append(("Working tree at hand-off", "**clean** (`git status --short --untracked-files=no` empty — frozen-worktree rule)" if not dirty else
                  f"**DIRTY — {len(dirty)} tracked file(s) modified; commit or stash before freezing the review worktree**: " + "; ".join(l.strip() for l in dirty[:6]) + (" …" if len(dirty) > 6 else "")))
-    rows.append(("Generated", f"{datetime.date.today()} by `scripts/handoff_header.py` at HEAD {head}"))
+    rows.append(("Generated", f"{datetime.date.today()} by `scripts/handoff_header.py` at HEAD {head}. The commit that adds this hand-off is the next one, so the frozen worktree is one commit later"))
     return "| Item | Value |\n|---|---|\n" + "\n".join(f"| **{k}** | {v} |" for k, v in rows)
 
 
@@ -99,6 +99,7 @@ def selftest():
     run("add", "-A"); run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "pkg2")
     P = Project(f"{d}/project.yaml")
     h = header(P)
+    assert "the frozen worktree is one commit later" in h, "the header says which commit it names"
     assert "**MATCH**" in h and "segments 12" in h and "v1.0-test" in h and "**clean**" in h and "`30-board/fab/rev0/`" in h and "rev1" not in h, h
     open(f"{d}/30-board/kicad/b/b.kicad_pcb", "a").write(";edit\n")
     h = header(P)

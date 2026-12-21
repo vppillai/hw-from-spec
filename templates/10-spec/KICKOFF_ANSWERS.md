@@ -1,11 +1,13 @@
 # KICKOFF_ANSWERS.md — {{PROJECT}} — the owner's answers to `references/kickoff-questionnaire.md` ({{DATE}})
 
-Asked in up to fourteen batches (A0 first; batches outside the scope are skipped) with the recommended answer listed first. Every row below is an owner decision (D row quoted verbatim) written BEFORE any
+Asked in up to fifteen batches (A0 first; batches outside the scope are skipped) with the recommended answer listed first. Every row below is an owner decision (D row quoted verbatim) written BEFORE any
 CAD. `Answer` is the option chosen; `Rec.` = the recommended default was accepted (`yes`) or overridden (`no` — the owner's reason is in the D
 row). A deferred question is `OPEN` here and in the decision log and blocks the phase named in the questionnaire's batch table. Re-asking an
 answered question is a defect; changing an answer is a new D row that supersedes the old one and a new line here. A question outside the scope
 (questionnaire tags `[ee, both]` / `[mech, both]`) is not asked: `scripts/project.py scaffold --scope` drops its row (a row kept by hand reads
 `n/a (scope)`). `scripts/project.py kickoff --check` proves every answered row's `Written to` key exists in project.yaml.
+A row that the owner accepted in bulk ("accept every remaining recommended answer") reads `yes (bulk)` in `Rec.` and cites the one D row
+that quotes those words.
 
 | Q | Question | Answer | Rec. | D row | Written to |
 |---|---|---|---|---|---|
@@ -25,6 +27,7 @@ answered question is a defect; changing an answer is a new D row that supersedes
 | B9 | size + layer budget, fallback | {{base outline + layers; +2 layers, then larger outline}} | yes | D-{{nn}} | `board.budget` | {{ee,both}}
 | B10 | routability gate at G1 | {{the defaults of pcb-layout-dfm §0.8}} | yes | D-{{nn}} | `board.routability_gate` | {{ee,both}}
 | B11 | pin + part swaps for routability | {{in function group, CC row each}} | yes | D-{{nn}} | `board.swaps` | {{ee,both}}
+| B12 | power-up / no-host state of each switched output | {{as the load has today, held by hardware}} | yes | D-{{nn}} | `board.output_default`; SPEC §3 | {{ee,both}}
 | C1 | pieces | {{tray + shell}} | yes | D-{{nn}} | `kickoff.enclosure.pieces`; SPEC §8 | {{mech,both}}
 | C2 | retention | {{screws + inserts}} | yes | D-{{nn}} | `kickoff.enclosure.retention`; case.yaml | {{mech,both}}
 | C3 | coupling | {{none}} | yes | D-{{nn}} | `kickoff.enclosure.coupling` | {{mech,both}}
@@ -48,17 +51,24 @@ answered question is a defect; changing an answer is a new D row that supersedes
 | E4 | vendor DFM before order + FEA | {{yes}} | yes | D-{{nn}} | `kickoff.verification.fea`; GATES prerequisites |
 | E4a | drop case: the stop; height, pose, floor, drops | {{derived; 0.75 m, worst corner, rigid floor, one drop}} | yes | D-{{nn}} | `kickoff.verification.drop_stop`, `kickoff.verification.drop_inputs`; the FEA yaml `drop:` block | {{mech,both}}
 | E4b | thermal: what closes the row | {{bench row T-nn at arrival}} | yes | D-{{nn}} | `kickoff.verification.thermal_close`; the test plan | {{mech,both}}
+| E5 | what an outside review tool may read | {{the frozen worktree, read-only; trust flag for that folder}} | yes | D-{{nn}} | `kickoff.verification.outside_review`; `{{EXTERNAL_TRUST_FLAG}}` |
 | F1 | verification sources | {{fab API + manufacturer TDS; owner opens walled sites}} | yes | D-{{nn}} | `kickoff.sourcing.sources` |
+| F1a | vendor models and calculators a scripted fetch cannot reach | {{owner downloads; kept outside the repository}} | yes | D-{{nn}} | `kickoff.sourcing.vendor_models` | {{ee,both}}
 | F2 | stock policy / alternates | {{× 1.2, ≥ 1000 jellybeans, Alt_MPN}} | yes | D-{{nn}} | `kickoff.sourcing.stock_floor`, `kickoff.sourcing.attrition` |
+| F3 | a part the fab's library lacks | {{consigned from a named distributor, a row per part}} | yes | D-{{nn}} | `kickoff.sourcing.consigned`; PROCUREMENT |
 | G1 | software modes / posture | {{operator + engineering; warn / throttle}} | yes | D-{{nn}} | `kickoff.software.modes`, `kickoff.software.posture`; SOFTWARE_ARCHITECTURE §1 | {{ee,both}}
 | G2 | criteria + codes | {{yaml, owner-approved}} | yes | D-{{nn}} | `kickoff.software.criteria`; test_criteria.yaml header | {{ee,both}}
 | H1 | report set | {{generated reports + notes + tag}} | yes | D-{{nn}} | `kickoff.release.reports`; `reports:` |
 | H2 | production cut | {{full document set}} | yes | D-{{nn}} | `kickoff.release.cut`; production_cut.yaml |
 | H3 | CI / hygiene | {{PR check = adopt gates; day-1 repo conventions}} | yes | D-{{nn}} | `kickoff.release.ci`; `templates/ci/` |
 | H4 | feedback loop | {{retro at the cut, PR to the skill}} | yes | D-{{nn}} | `kickoff.release.retro`; `skill.version`; SKILL §13 |
+| H5 | repository hosting / visibility / what stays out | {{private; confidential drawings, vendor models, large CAD on disk + checksum list}} | yes | D-{{nn}} | `kickoff.release.repository`, `kickoff.release.keep_out`; the checksum list in `assets/` |
+| H6 | progress / showcase page | {{none before the release cut}} | yes | D-{{nn}} | `kickoff.release.showcase` |
+| H7 | where tools may be installed | {{project-local on the host; container or VM for root / system packages}} | yes | D-{{nn}} | `kickoff.release.tool_install`; `90-log/ENV.md` |
 | I1 | envelope fixed or grows | {{grows, connectors fixed}} | yes | D-{{nn}} | `kickoff.identity.envelope`; SPEC §4 |
 | I2 | branding / look | {{name + logo lock-up, legend grid}} | yes | D-{{nn}} | `kickoff.identity.branding`; SPEC §6 |
 | I3 | debug / service access | {{wire header + straps, hood off}} | yes | D-{{nn}} | `kickoff.debug_access` | {{ee,both}}
 | I4 | delegation while offline | {{recommended option below a named class}} | yes | D-{{nn}} | `kickoff.identity.delegation`; pause-point owner list |
+| I5 | known limitations | {{recorded in SPEC §11, not engineered away}} | yes | D-{{nn}} | `kickoff.identity.known_limitations`; SPEC §11 |
 
-Batches asked: {{0–13 with date/time}}. Questions deferred: {{none}}. Owner's closing words: "{{QUOTE}}".
+Batches asked: {{0–14 with date/time}}. Bulk acceptance: {{none, or the D row and the batches it covers}}. Questions deferred: {{none}}. Owner's closing words: "{{QUOTE}}".

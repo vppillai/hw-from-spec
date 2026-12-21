@@ -41,11 +41,22 @@ The rule covers every fact a design or a study takes from a part, not only the f
 - A part that is "already on the BOM" fits only when its package matches the land on the board. Read the footprint before
   a decision row names the part.
 - A typical curve gives no limit. State the load point that a figure from a curve uses.
+- A [V] stock figure names its live source and the time of the read. Read stock from the fab's or the distributor's own page or API.
+  A third-party search mirror can lag: one mirror showed deep stock where the fab's live API showed almost none *(worked example)*.
+  A mirror read is [K].
+- A part that works in linear mode gets a safe-operating-area row before the spec names it. Soft start, a current limit and an
+  inrush limit are linear-mode duties. Read the curve at the operating voltage and the pulse duration, derated to the hot case
+  temperature. On-resistance does not rank parts for this duty. Parallel devices do not share current in linear mode, so the row
+  holds for one device that carries the whole pulse.
+- A maker's circuit numbers are not the pin numbers of the standard until a figure shows it. Settle a power pin-row assignment
+  from rendered figures of two primary sources: the figure of the standard and a drawing of the maker. Never settle it from
+  extracted text or from memory, because a swapped power row shorts the supply. Add a continuity check before first power as an
+  arrival row (`release-and-cut.md` §10).
 
 ## Tags
 | Tag | Meaning | Allowed on a fitted part? |
 |---|---|---|
-| **[V]** | verified live this session: URL + date + stock + class recorded | yes |
+| **[V]** | verified live this session: URL + date + stock + class recorded; the stock from its live source with the read time (a mirror read is [K]) | yes |
 | **[K]** | known-unverified (number from memory / an old note / a datasheet) | no — the schematic generator refuses `Confidence K` on a fitted part |
 | **[K owner-read]** | the OWNER read the distributor page (date, who, which page) and our tools could not fetch it (login / bot wall) | as a sourced hardware line in PROCUREMENT with the owner's read quoted and an `ARRIVAL_CHECKLIST` row; promoted to [V] only by a fetch of ours — never on the owner's word alone (rule 1 is about evidence we can re-check) |
 | **[S]** | select-by-parameter (value, package, tolerance known; MPN not chosen yet) | no — becomes [V] when chosen and fetched |
@@ -109,6 +120,10 @@ for heights. Values read from curves are marked "not in datasheet text" with the
   to the datasheet of a sibling device, not to the sheet that its name suggests.
 - **One package code can have two drawings in one sheet.** Read each package page. Check that the land of one drawing
   does not touch a lead or an exposed pad of the part of the other drawing.
+- **Vendor models that a scripted fetch cannot reach.** Ask the owner early for the vendor's SPICE models, thermal networks and
+  calculators (kickoff F1a). Some sites refuse a scripted fetch, and the owner downloads the files by hand. Read the licence header
+  of each file. Keep vendor model files out of a public repository: record the path, the checksum and the licence
+  (`high-speed-si.md` §14).
 - **A second source with the same case code can have another size tolerance class.** The maker's land table has one row
   for each class. Read the row of the class of the part, and measure the footprint against it.
 

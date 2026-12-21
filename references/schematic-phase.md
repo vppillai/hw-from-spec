@@ -274,3 +274,25 @@ Run these before the spec fixes a target or a board split. A study of §6 cites 
 - **Check a rail maximum with the load-release step added**, not only at the steady corner. Check it against each load
   on the rail, not only against the controller. Of two stocked divider values, one passed the steady corner and failed
   with the step *(worked example)*.
+- **An in-line product presents what its source presents.** For a board between an existing source and its load, take the
+  interface contract from the standard that the existing source meets. State that contract as the requirement. The internals
+  of the downstream unit are a sanity check only, never the source of the requirement. A requirement looser than the
+  standard of the source is a spec defect: the load then sees what it never saw before.
+- **Read the safe operating area of a linear-mode part before the spec names it.** A pass FET works in linear mode during a
+  soft start, a current limit and an inrush limit. Read the curve at the operating voltage and the pulse duration, with one
+  device carrying the whole pulse (`references/part-verification.md`). A FET chosen by on-resistance can fail its own soft start.
+- **Check an auto-retry protection part against a fault that stays.** Each single event can pass while the repeated events heat
+  the pass element past its limit. Run the repeated case at the worst tolerance corner of the retry time and the current
+  limit. Prefer latch-off with a re-arm from the host.
+- **A state that people rely on for safety needs a hardware latch.** A switch state held only by a microcontroller pin is lost
+  on a reset, a firmware update and a brown-out. Give the latch a safe power-up default (kickoff B12). The microcontroller
+  sets the latch and reads it back.
+- **Put a protection threshold outside the envelope that the upstream source accepts.** Read the excursion limits of the
+  source's own standard: the voltage band, the transient and its duration. A threshold inside that envelope trips the new
+  board where the system ran before.
+- **Simulate the under-voltage and over-voltage lockouts with their tolerances.** A normal load step can cross a lockout
+  through the drop of the cable and the pass element. Put both thresholds, their hysteresis and their filter times in the
+  transient model, at both corners.
+- **Choose values on datasheet models, then run the vendor's models before the order.** A model fitted to datasheet curves is
+  enough to choose values. The vendor's SPICE model and thermal network (Cauer or Foster) can move a margin and show a
+  failing corner. Ask the owner for them early (kickoff F1a), and keep the files out of a public repository.

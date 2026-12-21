@@ -15,9 +15,9 @@ project:
 skill: {repo: <url>, commit: <sha>, version: <SKILL.md version>}   # the hw-from-spec commit + version the project follows; scripts/skill_retro.py reports drift
 kickoff:                                  # the owner's kickoff answers, machine-readable (templates/project.yaml carries every class as a slot;
   answers: 10-spec/KICKOFF_ANSWERS.md   #   `scripts/project.py kickoff --check` proves each answered row landed): product_class, quantity, fab,
-  product_class: engineering sample       #   enclosure{pieces … fit_decider}, verification{rounds, visual, fea}, coupons, sourcing{…}, software{…},
-  # …                                     #   release{…}, identity{envelope, branding, delegation}, debug_access
-board: {layers: 4, thickness_mm: 1.6, copper: "1 oz / 0.5 oz", …, budget: …, routability_gate: …, swaps: …}   # ee / both: the PCB build from kickoff B1–B11 (SPEC R-M01 cites it)
+  product_class: engineering sample       #   enclosure{pieces … fit_decider}, verification{rounds, visual, fea, outside_review}, coupons, sourcing{…}, software{…},
+  # …                                     #   release{… repository, keep_out, showcase, tool_install}, identity{envelope, branding, delegation, known_limitations}, debug_access
+board: {layers: 4, thickness_mm: 1.6, copper: "1 oz / 0.5 oz", …, budget: …, routability_gate: …, swaps: …, output_default: …}   # ee / both: the PCB build from kickoff B1–B12 (SPEC R-M01 cites it)
 ids:
   owner_prefix: D                         # owner decision rows  D-nn
   agent_prefix: CC                        # agent rows           CC-nnn (three digits)

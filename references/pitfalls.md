@@ -214,6 +214,16 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A rough figure gave a small resistor the whole temperature drift of its string. Its share was under 3 % of the resistance — 2026-12-14 [schematic/power] (`schematic-phase.md` §7).
 - A lower rail set point, chosen to meet an upper voltage limit, halved a supply-noise allowance at the lower limit — 2026-12-14 [schematic/power] (`schematic-phase.md` §7).
 - Of two stocked divider values, one passed the steady corner of a rail maximum and failed with the load-release step — 2026-12-14 [schematic/power] (`schematic-phase.md` §7).
+- An auto-retry protection part into a fault that stayed overheated the pass element at the worst tolerance corner, and every single event passed. Check the repeated case. Prefer latch-off with a host re-arm — 2026-12-21 [power/protection] (`schematic-phase.md` §7).
+- A switch state held only by a microcontroller pin is lost on a reset, a firmware update and a brown-out. A state that people rely on for safety needs a hardware latch with a safe power-up default — 2026-12-21 [power/state] (`schematic-phase.md` §7).
+- A protection threshold sat inside the excursion envelope that the upstream source itself accepts. The new board would trip where the system ran before — 2026-12-21 [power/protection] (`schematic-phase.md` §7).
+- A normal load step crossed a lockout threshold that the simulation did not hold. Put the under-voltage and over-voltage lockouts in the model with their tolerances — 2026-12-21 [power/lockout] (`schematic-phase.md` §7).
+- A pass FET chosen by on-resistance failed the safe operating area of its own soft start. A parallel FET does not help in linear mode. Read the curve before the spec names the part — 2026-12-21 [power/soa] (`part-verification.md`).
+- A fitted datasheet model chose the values. The vendor's SPICE and thermal models then moved the margins and showed a failing corner. Run them before the order — 2026-12-21 [power/models] (`schematic-phase.md` §7).
+- An open study of a downstream unit's internals ended with one owner rule: the board presents what the existing source presents. The standard of that source was stricter than the team's requirement — 2026-12-21 [process/spec] (`schematic-phase.md` §7).
+- An owner short of time asked to accept every remaining recommended answer. Offer it once, after the batches that shape the project, and mark each row — 2026-12-21 [process/kickoff] (`kickoff-questionnaire.md` §0).
+- The kickoff asked nothing about the power-up state of a switched output, the repository's visibility, a progress page or the install place of tools. Each one became an owner row in the middle of the work — 2026-12-21 [process/kickoff] (`kickoff-questionnaire.md`).
+- A limit that the system has with or without the new product drew a design study. Record it as a known limitation — 2026-12-21 [process/spec] (`kickoff-questionnaire.md` I5).
 
 ## agents / git
 - Agents die when the machine sleeps or on API 500s; resume by message with the MEASURED state; heartbeat monitors ~25 min; time-box every long task; parallel router JVMs SIGTERM each other — STATUS 09-18…21.
@@ -307,6 +317,11 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A model gateway cut a review call after about ten minutes with no byte. Lower the reasoning effort, or shorten the prompt — 2026-12-14 [agents/review] (`agent-ops.md` §4).
 - A reviewer of another model family guessed a pin polarity, because its package lacked the datasheet note — 2026-12-14 [agents/review] (`agent-ops.md` §4).
 - A review planned a fix for a part that stood only in a frozen copy of a BOM. Find the part in the netlist and on the board first — 2026-12-02 [review/records] (`agent-ops.md` §4).
+- An external reviewer CLI stopped at its workspace-trust prompt in the frozen worktree, and most seats came back empty. Run the CLI once there before the round — 2026-12-21 [agents/review] (`workflows/README.md`).
+- A wrapper returned zero findings for an empty external report, and the seat read as clean. An empty report is a tool failure — 2026-12-21 [agents/review] (`workflows/README.md`).
+- Studies landed while a gate round ran, and the artefact of record changed after the freeze. List the running studies before the freeze — 2026-12-21 [agents/review] (SKILL.md §5).
+- A hand-off header named the commit before the hand-off commit, and a reader took that for a mismatch. The merge states both commits — 2026-12-21 [agents/review] (`agent-ops.md` §4).
+- One agent owned the spec text and another owned the simulation values, with a values-of-record file between them. No edit collided — 2026-12-21 [agents/ownership] (`agent-ops.md` §1).
 
 ## tooling / determinism
 - Bambu Studio CLI (02.08.x): `sparse_infill_density` 100 % is rejected (rc -18) — use top / bottom shell thickness for a solid column. A two-filament slice with a prime tower SEGFAULTS (rc -11 / 133, "no filament colors found in projects") unless each slot's filament JSON carries `filament_colour` (or `--filament-colour '#..;#..'`). Bisect on the temp inputs one variable per run — 2026-09-29 [tooling/bambu].
@@ -393,6 +408,8 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - A variant name alone moved four zone fills by a tiny area: the generator made the item ids from the name — 2026-12-02 [tooling/identity] (`pcb-layout-dfm.md` §1.7).
 - A field update of a frozen board on another CPU architecture moved four fill points. A text write of the property lines moved none — 2026-12-14 [tooling/hosts] (`pcb-layout-dfm.md` §1.7).
 - A later build that set a list key under a YAML merge key lost the added lines of its base. Copy the lines — 2026-12-14 [tooling/yaml].
+- A chain `cmd | tail && next` ran `next` after `cmd` failed: a pipe returns the status of its last command. Use `set -o pipefail` in record and gate chains — 2026-12-21 [tooling/shell] (`agent-ops.md` §5.3).
+- The read-only guard of the adopt gates reported a changed tree while parallel agents wrote files. Run the standard or release tier when no agent writes, or in a frozen worktree — 2026-12-21 [tooling/gates] (`agent-ops.md` §5.3).
 
 ## kicad / drc / swig *(worked examples; the mechanism generalises to any CAD CLI)*
 - `kicad-cli pcb drc` honours ONLY explicit `netclass_assignments`, never `netclass_patterns`, and NO DRC exclusions. Emit per-net assignments from the generator, assert a canary rule fires exactly once. Accepted residue = a generated RULE (`enclosedByArea`, not `insideArea` which is an intersection test — prove with a negative construction in `--selftest`).
@@ -685,6 +702,9 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - The higher-voltage part "already on the BOM" was one case size larger than the land — 2026-12-02 [sourcing/parts] (`part-verification.md`).
 - A traceability check row held the old MPN in its pattern after a part change — 2026-12-01 [sourcing/records] (`part-verification.md` gates).
 - A distributor datasheet of a ceramic capacitor was a catalogue with no DC bias curve. Plan a browser read of the maker page — 2026-12-01 [sourcing/datasheet].
+- A parts-search mirror showed deep stock where the fab's live API showed almost none. A [V] stock figure names the live source and the read time — 2026-12-21 [sourcing/stock] (`part-verification.md`).
+- A text table did not prove that a connector maker's circuit numbers were the pin numbers of the standard. Settle a power pin row from two rendered figures, and check continuity before first power — 2026-12-21 [sourcing/connector] (`part-verification.md`).
+- A vendor site refused every scripted fetch of its models and calculators, and the owner downloaded them by hand. Ask for them at kickoff, and keep them out of a public repository — 2026-12-21 [sourcing/models] (`part-verification.md`).
 
 ## mechanical / case
 - A pluggable module is not a plain box (a cabled transceiver module: bottom open at the leading edge, latch recess on top, corners R 0.15..0.60). Anything that grips it bears on the faces the standard's drawing shows solid. A pocket corner radius comes from the drawing (R > 0.66 clips a legal module), not from a print rule of thumb — 2026-09-29 [mechanical/msa].
