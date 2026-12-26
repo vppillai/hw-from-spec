@@ -82,6 +82,7 @@ spec review. This is a minor bump: the review workflows gain a Prepare step, and
 ### Changed
 - `scripts/handoff_header.py`: the Generated row says that the hand-off commit is the next one. The selftest checks the line.
 - `evals/evals.json`: eval 8 says fifteen batches and names the bulk option. Eval 12 says B1 to B12.
+- `references/pcb-layout-dfm.md` §1.8: placement and routing tools from outside the chain. Vendor layout rules in one measured table, an annealing placer under locks and keep-outs, the floorplan graded before routing, an outside router as a probe only, each verdict dated with the tool commit. Six `pitfalls.md` lines.
 - Version 0.15.0 in `SKILL.md`, `README.md` and "Current state".
 
 ### Not done

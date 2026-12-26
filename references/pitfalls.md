@@ -483,6 +483,12 @@ that project's records and in CHANGELOG.md. The home-printer preset is called `h
 - Router settings moved the open count by a few percent only. The cause was in the placement, not in the router — 2026-11-25 [layout/router] (`pcb-layout-dfm.md` §1.6).
 - A packer moved more than half of the parts after one part moved, on equal inputs. Freeze the sites in a record with a lock — 2026-11-27 [layout/placement] (`pcb-layout-dfm.md` §1.1).
 - An area sum said that the parts fit; a site count said that they did not — 2026-11-27 [layout/placement] (`pcb-layout-dfm.md` §1.1).
+- Fourteen signal parts per channel stood on the output pour. Moving them off it took the routed power path from 1.33 to 1.17 mΩ. A router guard alone moved the loss to the ground return — 2026-12-25 [layout/placement] (`pcb-layout-dfm.md` §1.8).
+- The packer placed decoupling capacitors by area, 8 to 30 mm from their pins. Only four of 40 datasheet notes held a layout rule. Collect the vendor layout rules in one measured table before placement — 2026-12-25 [layout/placement] (`pcb-layout-dfm.md` §1.8).
+- An annealing placer cut the logic wiring by 9 % and the crossings by 34 %, but its poses overlapped scripted copper. Give it keep-outs and locks, then run the project checks — 2026-12-25 [layout/placement] (`pcb-layout-dfm.md` §1.8).
+- A grid router counted a track end as joined where the CAD reported the net open, and its planner relaxed the clearance to finish. The CAD DRC is the only judge — 2026-12-25 [layout/router] (`pcb-layout-dfm.md` §1.8).
+- A router drew a default hole on a net whose class names a larger one. The session import kept the pad and took the class drill. Correct the pad on import and let the DRC judge the clearance — 2026-12-25 [layout/router] (`pcb-layout-dfm.md` §1.2).
+- A clean-up script deleted its own work folder from an empty argument, twice. A script makes a fresh folder and never deletes; clean-up is a separate command on a literal path — 2026-12-25 [ops] (`agent-ops.md`).
 - A mirrored switch-node pour lay over the feedback pin: the half turn at the mirror site reversed the pin order — 2026-11-25 [layout/mirror] (`pcb-layout-dfm.md` §1.1).
 - Each slice of a band held about twice the paths that the nets needed. All slices together, with the fields at both ends, held fewer than the need. Count one flow — 2026-11-28 [layout/capacity] (`pcb-layout-dfm.md` §1.6).
 - A capacity gate passed and moved the open items from the band to the pads. Run the lay-alone test on every small net — 2026-11-27 [layout/gate] (`pcb-layout-dfm.md` §1.6).

@@ -1,4 +1,4 @@
-# pcb-layout-dfm.md — kickoff → G1: layout-forward design (§0); G1 → G2: the PCB build rules, the layout chain, the power-path proof (§1.5), the stalled router (§1.6), board identity (§1.7) and the adopt gate
+# pcb-layout-dfm.md — kickoff → G1: layout-forward design (§0); G1 → G2: the PCB build rules, the layout chain, the power-path proof (§1.5), the stalled router (§1.6), board identity (§1.7), outside tools (§1.8) and the adopt gate
 
 Every quantitative rule below carries one of four tags, so a reader knows what moves it:
 
@@ -389,6 +389,29 @@ another order at each save. SKILL.md §2 asks for a content signature. This sect
 - **Tie each package to its board.** Write the content signature of the board beside each upload zip. A zip in a build folder has no tie to a
   commit.
 - **Give each run its own build folder and variant name.** Two runs that share a folder overwrite each other.
+
+### 1.8 Placement and routing tools from outside the chain **[method]**
+An outside tool can do one step better than the project scripts. KiCadRoutingTools
+(`github.com/drandyhaas/KiCadRoutingTools`) is the worked example: a simulated-annealing placer, a floorplan check against
+datasheet rules, a power-drop check and a grid router. Use such a tool from the start of the layout work, not after
+the router stalls. The CAD files of record still come from the project generators.
+- **Collect the vendor layout rules first.** Write one table from the datasheets and the application notes: part, pin,
+  rule, limit, source page. Measure each row on the placed board. A packer places by area and misses these rules.
+- **Place with the annealing placer under those rules.** Lock every part that the user or the case touches. Give the
+  placer the scripted copper as keep-outs. Its result is a proposal: write the poses into the board yaml, then run
+  the project placer checks. It is not legal until they pass.
+- **Keep signal parts off the power pours.** A signal part on a pour costs copper twice: its nets need holes and
+  inner tracks through the pour. Check this before the first router round (§1.5).
+- **Grade the floorplan before you route.** Run the tool's floorplan check and the project check on each candidate.
+  Route only the candidates that pass both.
+- **Use its router as a probe, never as the record.** A fast grid router shows congestion in minutes. Judge every
+  board with the CAD DRC, not with the router's own count. Reject a run in which the tool relaxed a clearance.
+- **Cross-check the power path.** Run its power-drop check beside the proof of §1.5. Explain a difference above 20 %.
+- **Finish with the router of record** (§1.2). Adopt a session only through the import checks.
+- **Date each verdict.** Record the tool commit with each result. An active tool changes fast: test its router again
+  at the start of each new project, and pin the commit that the project uses.
+- **Give the tool the CAD's Python.** A tool that fills zones needs the CAD library. Without it the tool cut a ground
+  pour and did not see the cut.
 
 ## 2. Stack-up and copper weight
 - **Stack-up = the fab's named template, copied into the CAD's physical stack-up** **[fab capability]**. The fab publishes templates per
